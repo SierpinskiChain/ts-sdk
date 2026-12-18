@@ -23,6 +23,7 @@ import { contractCallSigningMessage } from "./wallet-transaction.js";
 import {
   SIG_VERSION_V3,
   SIG_VERSION_V4,
+  callerAuthPreimageV3,
   transferPreimageV3,
   type PqSigVersion,
 } from "./domain.js";
@@ -252,6 +253,51 @@ export function signContractCallPq(
   return {
     caller_pubkey: toHex(concat([edPk, pq.publicKey])),
     caller_signature: toHex(concat([edSig, pqSig])),
+    caller_ts_ms: ts,
+    caller_nonce: nonce,
+    caller_alg: alg,
+    caller_sig_version: SIG_VERSION_V3,
+  };
+}
+
+/**
+ * Sign an authenticated RPC caller with a PQ envelope, mirroring the node's
+ * `verifySignedCallerAuth` for a v3 address: the hybrid (or pq-only) envelope
+ * is over `callerAuthPreimageV3(chainId, method, principal, ts, nonce, alg)`.
+ *
+ * Returns the fields to merge into the RPC params alongside `caller_principal`.
+ */
+export function signCallerAuthPq(
+  key: HdKey,
+  method: string,
+  principal: bigint,
+  nonce: number,
+  opts: { chainId: bigint; timestampMs?: number; mode?: "hybrid" | "pq-only"; alg?: "mldsa65" | "mldsa87" },
+): PqSignedContractCall {
+  const ts = opts.timestampMs ?? Date.now();
+  const mode = opts.mode ?? "hybrid";
+  const px = opts.alg ?? "mldsa65";
+  const pq = derivePqKey(key, px);
+  const edPk = toPublicKeyBytes(key);
+
+  if (mode === "pq-only") {
+    const alg = px === "mldsa87" ? PQ_ALG.mldsa87 : PQ_ALG.mldsa65;
+    const msg = callerAuthPreimageV3(opts.chainId, method, principal, ts, BigInt(nonce), alg);
+    return {
+      caller_pubkey: toHex(pq.publicKey),
+      caller_signature: toHex(pqSign(px, msg, pq.secretKey)),
+      caller_ts_ms: ts,
+      caller_nonce: nonce,
+      caller_alg: alg,
+      caller_sig_version: SIG_VERSION_V4,
+    };
+  }
+
+  const alg = px === "mldsa87" ? PQ_ALG.hybridEd25519Mldsa87 : PQ_ALG.hybridEd25519Mldsa65;
+  const msg = callerAuthPreimageV3(opts.chainId, method, principal, ts, BigInt(nonce), alg);
+  return {
+    caller_pubkey: toHex(concat([edPk, pq.publicKey])),
+    caller_signature: toHex(concat([sign(key, msg), pqSign(px, msg, pq.secretKey)])),
     caller_ts_ms: ts,
     caller_nonce: nonce,
     caller_alg: alg,

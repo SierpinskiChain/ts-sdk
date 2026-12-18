@@ -7,14 +7,38 @@
 import { test, expect } from "bun:test";
 import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 import { transferPreimageV3 } from "./domain.js";
-import { addressV3, contractAddressV3, derivePqKey, PQ_ALG, signTransferPq, verifyTransferPq } from "./wallet-pq.js";
-import { derivePath, seedFromEntropy, toPublicKeyBytes } from "./wallet-slip0010.js";
+import { addressV3, contractAddressV3, derivePqKey, PQ_ALG, pqVerify, signCallerAuthPq, signTransferPq, verifyTransferPq } from "./wallet-pq.js";
+import { callerAuthPreimageV3 } from "./domain.js";
+import { derivePath, seedFromEntropy, sign as edSign, toPublicKeyBytes } from "./wallet-slip0010.js";
 
 const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 
 function katSeed(): Uint8Array {
   return Uint8Array.from({ length: 32 }, (_, i) => i);
 }
+
+test("pq wallet: signCallerAuthPq produces a hybrid envelope over the v3 caller-auth preimage", () => {
+  const key = derivePath(seedFromEntropy(katSeed()), 0);
+  const principal = 42n;
+  const chainId = 1n;
+  const ts = 1_700_000_000_000;
+  const nonce = 7;
+
+  const auth = signCallerAuthPq(key, "sitePublish", principal, nonce, { chainId, timestampMs: ts });
+  expect(auth.caller_alg).toBe(PQ_ALG.hybridEd25519Mldsa65);
+  expect(auth.caller_sig_version).toBe(3);
+  expect(auth.caller_ts_ms).toBe(ts);
+  expect(auth.caller_nonce).toBe(nonce);
+
+  const sig = Uint8Array.from(auth.caller_signature.match(/../g)!, (h) => parseInt(h, 16));
+  const msg = callerAuthPreimageV3(chainId, "sitePublish", principal, ts, BigInt(nonce), auth.caller_alg);
+  const edPk = toPublicKeyBytes(key);
+  const pq = derivePqKey(key);
+  expect(auth.caller_pubkey).toBe(`${hex(edPk)}${hex(pq.publicKey)}`);
+  // Ed25519 half (first 64 bytes) and ML-DSA half both verify over the preimage.
+  expect(hex(edSign(key, msg))).toBe(hex(sig.subarray(0, 64)));
+  expect(pqVerify("mldsa65", sig.subarray(64), msg, pq.publicKey)).toBe(true);
+});
 
 test("pq wallet: v3 transfer preimage matches the Zig vector", () => {
   const msg = transferPreimageV3(

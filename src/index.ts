@@ -395,7 +395,7 @@ export type {
   PqMigrationStep,
   PqStepKind,
 } from "./pq-migration.js";
-export { pqAccountAddress, signContractCallPq } from "./wallet-pq.js";
+export { pqAccountAddress, signContractCallPq, signCallerAuthPq } from "./wallet-pq.js";
 export type { PqAccount, PqSignedContractCall } from "./wallet-pq.js";
 
 export {
