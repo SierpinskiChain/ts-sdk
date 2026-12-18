@@ -2,6 +2,20 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
+## 1.12.0 - 2026-12-19
+
+### Added
+- **Fractal custom-domain verification & wallet-signed writes**:
+  - `SiteClient.verifyDomain({ domain, address? })` — checks the
+    `_fractal.<domain>` TXT challenge (`fractal-verify=<challenge hex>`) and
+    queues activation (`siteDomainVerify`).
+  - `SiteClient.dnsResolve(name)` — `{ name, txt[] }` from the node resolver.
+  - `SiteClient.prepare(params)` — build the op hash + state-op preimage a
+    wallet signs for a site write (`sitePrepare`, mirrors `appPrepare`); the
+    write accepts the returned `now` so the rebuilt op bytes match the proof.
+  - `domainTxtRecord(domain, challengeHex)` helper → `{ name, type: "TXT", value }`.
+  - Types `DomainTxtRecord`, `SitePrepareParams`, `PreparedSiteOp`.
+
 ## 1.11.0 - 2026-12-19
 
 ### Added
