@@ -125,7 +125,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/SierpinskiChain/sierpinskichain-sdk"
+    "url": "https://github.com/SierpinskiChain/ts-sdk"
   },
   "license": "MIT"
 }
