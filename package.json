@@ -76,6 +76,11 @@
       "types": "./dist/types/mpc-react.d.ts",
       "import": "./dist/esm/mpc-react.js",
       "require": "./dist/cjs/mpc-react.js"
+    },
+    "./site": {
+      "types": "./dist/types/site.d.ts",
+      "import": "./dist/esm/site.js",
+      "require": "./dist/cjs/site.js"
     }
   },
   "files": [

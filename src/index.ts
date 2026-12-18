@@ -442,3 +442,37 @@ export {
   appGrantCommitmentHex,
 } from "./app-grant.js";
 export type { AppGrantBinding, AppGrantOpening } from "./app-grant.js";
+export {
+  SiteClient,
+  buildManifest,
+  manifestFromDir,
+  uploadSite,
+  uploadBlobs,
+  contentTypeFor,
+  hashBytes,
+  sitePathFor,
+  siteHost,
+  isValidSiteName,
+  siteAddress,
+  siteAddressFromPrincipal,
+  addressToPrincipal,
+  isV3SpAddress,
+  DEFAULT_ENTRY,
+  PERIOD_SECS,
+  MAX_PERIODS,
+  SITE_ADDRESS_DOMAIN,
+  SITE_ADDRESS_LEN,
+  ADDR_U64_V3_DOMAIN,
+} from "./site.js";
+export type {
+  Manifest,
+  ManifestFile,
+  SiteRecord,
+  SitePublishParams,
+  SitePublishResult,
+  SiteRenewParams,
+  SiteClientOptions,
+  BuiltSite,
+  UploadOptions,
+  UploadStats,
+} from "./site.js";
