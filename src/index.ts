@@ -482,4 +482,6 @@ export type {
   RedirectTarget,
   RouteRedirect,
   DomainTxtRecord,
+  SitePrepareParams,
+  PreparedSiteOp,
 } from "./site.js";

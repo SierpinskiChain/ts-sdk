@@ -95,6 +95,26 @@ export interface DomainTxtRecord {
   value: string;
 }
 
+/** Params for {@link SiteClient.prepare} (mirrors the write's params + `op`). */
+export interface SitePrepareParams {
+  op: "sitePublish" | "siteRenew" | "siteDomainAdd" | "siteDomainDel" | "siteDomainVerify" | "siteRetire";
+  address: string;
+  nonce: number;
+  now?: number;
+  [k: string]: unknown;
+}
+
+/** The output of `sitePrepare` — sign `preimage`, send `now` back on the write. */
+export interface PreparedSiteOp {
+  op: string;
+  principal: string;
+  opType: number;
+  opHash: string;
+  nonce: number;
+  now: number;
+  preimage: string;
+}
+
 export interface SitePublishParams {
   name: string;
   /** blake3 hex of the manifest blob. */
@@ -588,6 +608,28 @@ export class SiteClient {
       periods: periodsField(params.periods),
     });
     return { status: asString(raw.status), pending: raw.pending === true };
+  }
+
+  /**
+   * Prepare a site write for wallet signing: returns the op hash, the
+   * timestamp the op encodes (`now`), and the state-op preimage to sign.
+   * Pass `now` back with the write (plus the `op_*` proof fields) so the
+   * node rebuilds identical op bytes. Mirrors `appPrepare`.
+   */
+  async prepare(params: SitePrepareParams): Promise<PreparedSiteOp> {
+    const raw = await this.client.rpc<Record<string, unknown>>("sitePrepare", {
+      ...params,
+      ...(params.address ? { address: params.address, caller_principal: params.address } : {}),
+    });
+    return {
+      op: asString(raw.op),
+      principal: asString(raw.principal),
+      opType: Number(raw.op_type ?? 0),
+      opHash: asString(raw.op_hash),
+      nonce: Number(raw.nonce ?? 0),
+      now: Number(raw.now ?? 0),
+      preimage: asString(raw.preimage),
+    };
   }
 
   /**
