@@ -1,0 +1,25 @@
+{
+  "name": "counter",
+  "version": "1.0.0",
+  "description": "Increment/reset a decimal counter and read it back from KV.",
+  "methods": [
+    {
+      "name": "increment",
+      "mode": "call",
+      "args": "",
+      "returns": "the new count in the output buffer"
+    },
+    {
+      "name": "reset",
+      "mode": "call",
+      "args": "",
+      "returns": "0"
+    },
+    {
+      "name": "query_count",
+      "mode": "query",
+      "key": "count",
+      "returns": "decimal count"
+    }
+  ]
+}

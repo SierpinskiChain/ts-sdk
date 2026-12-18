@@ -1,0 +1,13 @@
+{
+  "name": "@sierpinskichain/sdk-counter-sample",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "./build.sh",
+    "build:zig": "zig build-exe -target wasm32-freestanding -O ReleaseSmall -fno-entry -rdynamic --export=increment --export=reset --export=query_count counter.zig -femit-bin=zig-counter.wasm",
+    "build:as": "asc counter.ts -o as-counter.wasm --optimize --runtime stub --use abort= --initialMemory 2 --maximumMemory 256"
+  },
+  "devDependencies": {
+    "assemblyscript": "^0.28.2"
+  }
+}

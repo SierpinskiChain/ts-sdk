@@ -1,0 +1,131 @@
+{
+  "name": "@sierpinskichain/sdk",
+  "version": "1.10.1",
+  "description": "TypeScript SDK for the Sierpinski network — typed RPC client and React hooks",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
+    },
+    "./hooks": {
+      "types": "./dist/types/hooks.d.ts",
+      "import": "./dist/esm/hooks.js",
+      "require": "./dist/cjs/hooks.js"
+    },
+    "./wallet": {
+      "types": "./dist/types/wallet.d.ts",
+      "import": "./dist/esm/wallet.js",
+      "require": "./dist/cjs/wallet.js"
+    },
+    "./contract": {
+      "types": "./dist/types/contract.d.ts",
+      "import": "./dist/esm/contract.js",
+      "require": "./dist/cjs/contract.js"
+    },
+    "./storage": {
+      "types": "./dist/types/storage.d.ts",
+      "import": "./dist/esm/storage.js",
+      "require": "./dist/cjs/storage.js"
+    },
+    "./ai": {
+      "types": "./dist/types/ai.d.ts",
+      "import": "./dist/esm/ai.js",
+      "require": "./dist/cjs/ai.js"
+    },
+    "./wallet-ui": {
+      "types": "./dist/types/wallet-ui.d.ts",
+      "import": "./dist/esm/wallet-ui.js",
+      "require": "./dist/cjs/wallet-ui.js"
+    },
+    "./triwallet": {
+      "types": "./dist/types/triwallet.d.ts",
+      "import": "./dist/esm/triwallet.js",
+      "require": "./dist/cjs/triwallet.js"
+    },
+    "./triwallet-react": {
+      "types": "./dist/types/triwallet-react.d.ts",
+      "import": "./dist/esm/triwallet-react.js",
+      "require": "./dist/cjs/triwallet-react.js"
+    },
+    "./kyc": {
+      "types": "./dist/types/kyc.d.ts",
+      "import": "./dist/esm/kyc.js",
+      "require": "./dist/cjs/kyc.js"
+    },
+    "./app-state": {
+      "types": "./dist/types/app-state.d.ts",
+      "import": "./dist/esm/app-state.js",
+      "require": "./dist/cjs/app-state.js"
+    },
+    "./mpc": {
+      "types": "./dist/types/mpc.d.ts",
+      "import": "./dist/esm/mpc.js",
+      "require": "./dist/cjs/mpc.js"
+    },
+    "./wallet-frost": {
+      "types": "./dist/types/wallet-frost.d.ts",
+      "import": "./dist/esm/wallet-frost.js",
+      "require": "./dist/cjs/wallet-frost.js"
+    },
+    "./mpc-react": {
+      "types": "./dist/types/mpc-react.d.ts",
+      "import": "./dist/esm/mpc-react.js",
+      "require": "./dist/cjs/mpc-react.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "examples"
+  ],
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build:esm": "tsc -p tsconfig.build.esm.json",
+    "build:cjs": "tsc -p tsconfig.build.cjs.json",
+    "build:types": "tsc -p tsconfig.build.types.json",
+    "build:cjs-meta": "mkdir -p dist/cjs && printf '{\"type\":\"commonjs\"}\\n' > dist/cjs/package.json",
+    "build": "bun run clean && bun run build:esm && bun run build:cjs && bun run build:types && bun run build:cjs-meta",
+    "check:exports": "node ./scripts/check-exports.mjs",
+    "prepublishOnly": "bun run test && bun run typecheck && bun run build && bun run check:exports",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@noble/curves": "^1.4.0",
+    "@noble/hashes": "^1.4.0",
+    "@noble/post-quantum": "^0.7.1"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/react": "^18.0.0",
+    "typescript": "^5.4.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "sierpinski",
+    "sdk",
+    "rpc",
+    "blockchain",
+    "react-hooks"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SierpinskiChain/sierpinskichain-sdk"
+  },
+  "license": "MIT"
+}
