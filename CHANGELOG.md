@@ -2,7 +2,12 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
-## Unreleased
+## 1.10.2 - 2026-12-18
+
+### Changed
+- **Public repository moved** to `SierpinskiChain/ts-sdk` (was
+  `SierpinskiChain/sierpinskichain-sdk`). `package.json` `repository.url` and
+  the npm provenance metadata now point at the new repo.
 
 ## 1.10.1 - 2026-12-15
 
