@@ -459,6 +459,7 @@ export {
   isV3SpAddress,
   normalizeRoutes,
   routesFromFile,
+  domainTxtRecord,
   DEFAULT_ENTRY,
   PERIOD_SECS,
   MAX_PERIODS,
@@ -480,4 +481,5 @@ export type {
   Routes,
   RedirectTarget,
   RouteRedirect,
+  DomainTxtRecord,
 } from "./site.js";

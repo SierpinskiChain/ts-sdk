@@ -88,6 +88,13 @@ export interface SiteRenewParams {
   periods?: number;
 }
 
+/** The DNS TXT record name/value a domain owner publishes to prove control. */
+export interface DomainTxtRecord {
+  name: string;
+  type: "TXT";
+  value: string;
+}
+
 export interface SitePublishParams {
   name: string;
   /** blake3 hex of the manifest blob. */
@@ -583,6 +590,26 @@ export class SiteClient {
     return { status: asString(raw.status), pending: raw.pending === true };
   }
 
+  /**
+   * Verify a pending custom domain's DNS TXT challenge. The node looks up
+   * `_fractal.<domain>` TXT and queues the activation op when it matches
+   * `fractal-verify=<challenge>`.
+   */
+  async verifyDomain(params: { domain: string; address?: string }): Promise<SitePublishResult> {
+    const raw = await this.client.rpc<Record<string, unknown>>("siteDomainVerify", {
+      ...this.callerParams(params.address),
+      domain: params.domain,
+    });
+    return { status: asString(raw.status), pending: raw.pending === true };
+  }
+
+  /** DNS records the node's resolver sees for a name (TXT view). */
+  async dnsResolve(name: string): Promise<{ name: string; txt: string[] }> {
+    const raw = await this.client.rpc<Record<string, unknown>>("dnsResolve", { name });
+    const txt = Array.isArray(raw.txt) ? (raw.txt as unknown[]).map((t) => asString(t)) : [];
+    return { name: asString(raw.name) || name, txt };
+  }
+
   /** Detach a custom domain. */
   async removeDomain(params: { domain: string; address?: string }): Promise<SitePublishResult> {
     const raw = await this.client.rpc<Record<string, unknown>>("siteDomainDel", {
@@ -653,6 +680,11 @@ export class SiteClient {
         : {}),
     };
   }
+}
+
+/** The DNS TXT record name/value a domain owner publishes to prove control. */
+export function domainTxtRecord(domain: string, challengeHex: string): DomainTxtRecord {
+  return { name: `_fractal.${domain}`, type: "TXT", value: `fractal-verify=${challengeHex.toLowerCase()}` };
 }
 
 /** Default public hostname for a site name. */

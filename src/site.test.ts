@@ -9,6 +9,7 @@ import {
   addressToPrincipal,
   buildManifest,
   contentTypeFor,
+  domainTxtRecord,
   hashBytes,
   isV3SpAddress,
   isValidSiteName,
@@ -424,5 +425,34 @@ describe("SiteClient", () => {
       status: 0,
     });
     expect(await sites.resolveHost("nope.spcapp.net")).toEqual({ found: false });
+  });
+
+  test("verifyDomain sends siteDomainVerify with the caller principal", async () => {
+    const { client, calls } = fakeClient(() => ({ status: "ok", pending: true }));
+    const sites = new SiteClient(client, { address: "owner.sp" });
+    const res = await sites.verifyDomain({ domain: "app.example.com" });
+    expect(res).toEqual({ status: "ok", pending: true });
+    expect(calls[0]).toEqual({
+      method: "siteDomainVerify",
+      params: { address: "owner.sp", caller_principal: "owner.sp", domain: "app.example.com" },
+    });
+  });
+
+  test("dnsResolve returns the node's TXT view", async () => {
+    const { client, calls } = fakeClient(() => ({
+      name: "_fractal.app.example.com",
+      txt: ["fractal-verify=5a5a"],
+    }));
+    const res = await new SiteClient(client).dnsResolve("_fractal.app.example.com");
+    expect(calls[0]).toEqual({ method: "dnsResolve", params: { name: "_fractal.app.example.com" } });
+    expect(res).toEqual({ name: "_fractal.app.example.com", txt: ["fractal-verify=5a5a"] });
+  });
+
+  test("domainTxtRecord builds the TXT name/value", () => {
+    expect(domainTxtRecord("app.example.com", "5A5A")).toEqual({
+      name: "_fractal.app.example.com",
+      type: "TXT",
+      value: "fractal-verify=5a5a",
+    });
   });
 });
