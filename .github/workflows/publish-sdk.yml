@@ -1,0 +1,106 @@
+name: Publish SDK to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "npm dist-tag"
+        required: true
+        type: choice
+        default: latest
+        options:
+          - next
+          - latest
+      package_version:
+        description: "Optional version override (for example 0.2.0-rc.1)"
+        required: false
+        type: string
+      dry_run:
+        description: "Run validation without publishing"
+        required: true
+        type: boolean
+        default: true
+      trusted_repo:
+        description: "Repository the npm trusted publisher is bound to (owner/name)"
+        required: true
+        type: string
+        default: "SierpinskiChain/ts-sdk"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Print tool versions
+        run: |
+          node --version
+          npm --version
+          bun --version
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Override SDK version (optional)
+        if: ${{ inputs.package_version != '' }}
+        env:
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            pkg.version = process.env.PACKAGE_VERSION;
+            fs.writeFileSync("package.json", `${JSON.stringify(pkg, null, 2)}\n`);
+          '
+
+      - name: Test SDK
+        run: bun test
+
+      - name: Typecheck SDK
+        run: bun run typecheck
+
+      - name: Build SDK
+        run: bun run build
+
+      - name: Validate tarball contents
+        run: npm pack --dry-run
+
+      - name: Verify trusted-publisher binding
+        if: ${{ !inputs.dry_run }}
+        env:
+          TRUSTED_PUBLISHER_REPO: ${{ inputs.trusted_repo }}
+        run: |
+          echo "Publishing from ${GITHUB_REPOSITORY} via ${GITHUB_WORKFLOW_REF}"
+          if [[ "${GITHUB_REPOSITORY}" != "${TRUSTED_PUBLISHER_REPO}" ]]; then
+            echo "ERROR: npm trusted publisher is bound to ${TRUSTED_PUBLISHER_REPO}; refusing to publish from ${GITHUB_REPOSITORY}." >&2
+            exit 1
+          fi
+          if [[ "${GITHUB_WORKFLOW_REF}" != *".github/workflows/publish-sdk.yml@"* ]]; then
+            echo "ERROR: trusted publisher is bound to .github/workflows/publish-sdk.yml; got ${GITHUB_WORKFLOW_REF}." >&2
+            exit 1
+          fi
+
+      - name: Publish SDK
+        if: ${{ !inputs.dry_run }}
+        run: npm publish --access public --provenance --tag "${{ inputs.tag }}" --ignore-scripts
