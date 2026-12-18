@@ -1,7 +1,7 @@
 {
   "name": "@sierpinskichain/sdk",
-  "version": "1.10.2",
-  "description": "TypeScript SDK for the Sierpinski network — typed RPC client and React hooks",
+  "version": "1.11.0",
+  "description": "TypeScript SDK for the Sierpinski network \u2014 typed RPC client and React hooks",
   "type": "module",
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
