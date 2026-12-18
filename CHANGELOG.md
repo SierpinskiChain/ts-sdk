@@ -1,0 +1,264 @@
+# Changelog
+
+All notable changes to `@sierpinskichain/sdk` are documented in this file.
+
+## Unreleased
+
+## 1.10.1 - 2026-12-15
+
+### Fixed
+- **`buildUnshieldWitness` with a real account recipient.** `exitRecipient`
+  is a u64 principal (`addrToU64(to)`), which exceeds `2^53`: typed as
+  `number`, `JSON.stringify` rounded it and the prover committed a different
+  `exit_recipient` than the node verifies (so every unshield to a real
+  account failed proof verification). It now accepts `number | bigint`, and
+  `ConfidentialWallet.prove` serialises bigint fields as exact JSON integer
+  literals.
+
+## 1.9.0 - 2026-12-10
+
+### Changed (breaking)
+- **Chain-bound contract-call signature.** The `callContract` preimage now
+  includes the chain id:
+  `spc-contract-call-v1|{chain_id}|{contract}|{method}|{args}|{ts}|{nonce}`.
+  This stops a signature produced on one chain from authorising the same call on
+  another. Every producer must pass the chain id:
+  `contractCallSigningMessage(...)`,
+  `signContractCall(key, contract, method, args, nonce, chainId)`,
+  `signContractCallWithWallet(...)`, `signContractCallWithMpc(...)`,
+  `signContractCallPq(key, contract, method, args, nonce, { chainId, ... })`,
+  `MpcSigner.signContractCall(..., chainId)`, and
+  `contractCallMessage(..., chainId)`. The MPC `contract_call` envelope preimage
+  now includes its `chain_id` payload field. Calls signed with the old form are
+  rejected by the node.
+
+## 1.8.0 - 2026-12-09
+
+### Added
+- **WASM contract client**: `ContractClient.deployWasm`, `callMethod`,
+  `queryKey`, `getContract` and `waitForCode`. `deployWasm` accepts bytes,
+  ArrayBuffer, base64 or `0x`-hex, returns the bytecode hash, and verifies it
+  against `getContract().bytecode_hash` by default.
+- **Bytecode helpers**: `toWasmBytes`, `wasmToBase64`, `contractCodeHash`.
+- **ABI helpers**: `parseContractAbi` and updated
+  `generateTypeScriptBindings`, which now emits typed `callMethod`/`queryKey`
+  wrappers. `query_`/`get_`/`read_`/`view_` exports infer a KV key.
+- **Sample modules**: `examples/contracts/counter/` with Zig and AssemblyScript
+  implementations plus `counter.abi.json`, and `examples/contract-wasm.ts`.
+
+### Changed
+- Contract response types now match the node fields (`contract_address`,
+  `bytecode_hash`, `method`, `result`); the legacy `contract` field remains as a
+  compatibility alias.
+- `generateTypeScriptBindings` now targets the WASM methods instead of the legacy
+  key/value helpers.
+
+### Security
+- `callMethod` refuses caller-supplied `wasm_code`; calls execute only the
+  bytecode already deployed to the contract.
+
+## 1.7.2 - 2026-12-07
+
+### Changed
+- Version aligned with the node/CLI 1.7.2 release train. **No SDK API
+  changes**: the node now labels accounting/App Namespace transactions in its
+  explorer-facing transaction JSON, and the banking dApp keeps its session
+  account and linked TriWallet address consistent.
+
+## 1.7.1 - 2026-12-07
+
+### Changed
+- Version aligned with the node/CLI 1.7.1 release train (restart-divergence
+  consensus fix). **No SDK API changes**: the wire addition is an optional
+  COMMIT payload handled entirely by the nodes.
+
+## 1.7.0 - 2026-12-07
+
+### Changed
+- Version aligned with the node/CLI 1.7.0 release train for the v3-only
+  address migration. **No SDK API changes**: HD wallets and TriWallet still
+  default to v3 (47-character) addresses, and the v1/v2 helpers remain for
+  historical chains.
+- **Note:** v3-only chains reject v1/v2 addresses at the node boundary. Pass
+  v3 addresses to `rpc`, `sendTransaction`, and the token/banking helpers.
+
+## 1.6.4 - 2026-12-06
+
+### Added
+- **App Namespace client**: `AppStateClient.prepare()` returns the exact
+  preimage per emitted op (`spc-state-op-v1|…`), and `createApp`, `put`,
+  `grant`, `revoke`, `freeze`, `unfreeze`, `retire` accept `proofs` so gossip
+  peers verify the caller and payload.
+- `freeze`/`unfreeze`/`retire` (owner-only) and `AppFlagResult`.
+- `StateOpProofInput`, `PreparedBatch`, `PreparedOp`, `PrepareParams` types.
+- README section and `examples/app-state.ts`.
+
+### Changed
+- The flag write helpers do not accept a read session; the node rejects
+  sessions on writes.
+
+### Release
+- `prepublishOnly` runs test, typecheck, build and `check:exports` (14
+  subpaths).
+- `dist/` is no longer tracked in git; the build regenerates it from `src/`.
+
+## 1.6.3 - 2026-12-05
+
+### Fixed
+- **`@sierpinskichain/sdk/wallet-ui` shipped empty.** `src/wallet-ui.ts` and
+  `src/wallet-ui.tsx` compiled to the same `dist/*/wallet-ui.js` path, and the
+  `.ts` shim emitted a self-referential re-export, so the subpath resolved to
+  `{}` (the `.tsx` implementation was overwritten). This affected the published
+  1.6.1 and 1.6.2. The shim is removed, the component imports `./wallet.js`
+  relatively (not through the package's own exports map), and the default React
+  import is gone (the `react-jsx` transform does not need it).
+
+### Build
+- Added `bun run check:exports`, which fails if any subpath in the published
+  `exports` map re-exports its own compiled file. `prepublishOnly` now runs it
+  after the build, so an empty entry point cannot ship again.
+
+## 1.6.2 - 2026-12-05
+
+### Changed
+- Version aligned with the node/CLI 1.6.2 release train
+  (`kyc_self_attest`, chain-attested Level 1). No SDK API changes.
+
+## 1.6.1 - 2026-12-04
+
+### Fixed
+- **`parseSignResult` dropped the v3 PQ binding.** TriWallet's
+  `spc_signMessage` returns `pq: { address, alg, pqPubkey, pqSignature }` for a
+  v3 hybrid account (Ed25519 ‖ ML-DSA-65), but the parser discarded it, so a
+  dApp could not assemble the hybrid caller-auth envelope a v3 address
+  requires (the node rejected the bare Ed25519 half with
+  `Caller principal/signature mismatch`). `TriWalletSignResult` now exposes an
+  optional `pq` (new `TriWalletPqBinding`), and `parseSignResult` preserves it
+  from both the object and JSON-string reply shapes. Additive: v1/v2 results
+  are unchanged.
+
+### Build
+- Regenerated `dist/`, which also picked up the committed `getNames` /
+  `resolveName` client methods from P23-T15 that the checked-in build had
+  missed. No new source change beyond `triwallet.ts`.
+
+## 1.6.0 - 2026-12-04
+
+### Changed
+- **New wallets default to v3-PQC.** `HdWallet.generate()`, `fromEntropy()`,
+  `fromMnemonic()`, `fromBip39Mnemonic()`, `fromBip39Entropy()` and `fromSeed()`
+  now derive 44-char (47 with `.sp`) algorithm-tagged addresses with a hybrid
+  Ed25519 ‖ ML-DSA-65 key, and `sign()` emits a `sig_version: 3` envelope.
+  v1/v2 wallets remain available by passing `1` or `2` to the factories.
+  `SignedTx.sig_version` is widened to `1 | 2 | 3 | 4` and gains `alg`.
+
+### Added
+- **Post-quantum migration + at-rest helpers** — additive:
+  - `pqAccountAddress(key, { mode, alg })` — derive the v3 address for a hybrid
+    or PQ-only key.
+  - `signContractCallPq()` — PQ envelope for contract-caller auth (hybrid by
+    default; PQ-only for v3 callers).
+  - `planPqMigration()` / `newPqJournal()` / `resumePqJournal()` /
+    `markPqStep()` / `pqJournalProgress()` — resumable v1/v2 → v3 migration
+    planner and journal.
+  - `wrapSecret()` / `unwrapSecret()` / `rewrapSecret()` / `generateKemKeyPair()`
+    — ML-KEM-768 at-rest envelope, byte-compatible with the Zig `kem_wrap` and
+    `sierpinski rewrap-envelope`.
+- **Post-quantum signing (P23-T5)** — additive; existing Ed25519 wallets are
+  unchanged:
+  - `derivePqKey()` — HKDF-SHA256 derivation of an ML-DSA key from the Ed25519
+    HD key (one mnemonic, deterministic keys, nothing new to back up).
+  - `signTransferPq()` / `verifyTransferPq()` — hybrid (`sig_version` 3:
+    Ed25519 ‖ ML-DSA, both must verify) and PQ-only (`sig_version` 4).
+  - `addressV3()` / `isV3Address()` — 256-bit, algorithm-tagged `.sp`
+    addresses (47 chars).
+  - v3 preimages: `transferPreimageV3`, `tokenTransferPreimageV3`,
+    `callerAuthPreimageV3`, with `SIG_VERSION_V3`/`SIG_VERSION_V4`.
+  - `@noble/post-quantum` is now a runtime dependency.
+  - Byte compatibility is pinned by cross-language KATs (`pq-kat.test.ts`)
+    against the Zig implementation.
+- **MPC (threshold signing) surface** — additive; single-key signing is unchanged:
+  - `@sierpinskichain/sdk/mpc`: `MpcClient` (coordinator transport + in-memory
+    sessions), envelope binding (byte-compatible with `services/mpc`), typed
+    `MpcError`/`MpcErrorCode`, encrypted `D1` backup, WebAuthn PRF helpers, and
+    `createMpcSigner`.
+  - `@sierpinskichain/sdk/wallet-frost`: `MpcSigner`, `Signer`, and the
+    `FrostDeviceBackend` seam. No hand-rolled FROST: without an audited backend
+    round participation fails closed (`BACKEND_UNAVAILABLE`).
+  - `@sierpinskichain/sdk/mpc-react`: `useMpcSession()` hook.
+  - `signTransactionWithMpc()` / `signContractCallWithMpc()`.
+  - `TriWalletProvider.getAccountKind()` / `openMpcSession()`; `TriWalletState`
+    gains `accountKind` and `stepUpPending`.
+- Redirect-based TriWallet connection flow for installed PWAs and Safari
+  "Add to Dock" apps (where the popup loses `window.opener`):
+  - `isStandalonePwa()`, `shouldUseRedirectFlow()`
+  - `redirectConnect()`, `redirectSignMessage()`, `redirectSendTransaction()`
+  - `redirectRequest()` (generic, any `DappMethod`)
+  - `consumeWalletRedirect()`
+  - `parseSignResult()` — normalizes TriWallet's JSON-string sign response
+
+## 0.2.6 - 2026-08-23
+
+### Changed
+- Update default `TRIWALLET_URL` to `https://triwallet.org` (was `https://triwallet.sierpinskichain.com`).
+
+## 0.2.2 - 2026-07-28
+
+### Added
+- Multi-sig (MultiSig) RPC methods on `SierpinskiClient`:
+  - `createMultisig(signers, threshold)` — create m-of-n vault
+  - `getMultisigAccount(account_id)` — fetch account with signers
+  - `getMultisigPendingTxs(account_id)` — list pending proposals
+  - `proposeMultisigTx(account_id, type, data)` — propose a transaction
+  - `approveMultisigTx(account_id, tx_id)` — approve a pending tx
+  - `executeMultisigTx(account_id, tx_id)` — execute when threshold met
+  - `cancelMultisigTx(account_id, tx_id)` — cancel a proposal
+  - `revokeMultisigApproval(account_id, tx_id)` — remove an approval
+- 18 new types exported: `ProposalType`, `ProposalStatus`, `MultisigAccount`,
+  `MultisigPendingTx`, `MultisigSigner`, `CreateMultisigParams/Result`,
+  `ProposeMultisigTxParams/Result`, `ApproveMultisigTxParams/Result`,
+  `ExecuteMultisigTxParams/Result`, `CancelMultisigTxParams`,
+  `RevokeMultisigApprovalParams`, `MultisigActionResult`
+
+## 0.1.6 - 2026-05-19
+
+### Added
+- Publish `examples/` folder in npm package contents.
+- Added package-bundled example set including `wallet-ui.tsx` (`WalletPanel` integration).
+
+## 0.1.3 -2026-05-05
+
+Added generic `rpc()` now auto-adds `caller_principal: 0` for object params when missing.
+
+## 0.1.2-next.0 - 2026-04-29
+
+### Highlights
+- Added umbrella SDK package surface so developers can install a single package and import all major client APIs.
+- Introduced feature subpath exports:
+  - `@sierpinskichain/sdk/wallet`
+  - `@sierpinskichain/sdk/contract`
+  - `@sierpinskichain/sdk/storage`
+  - `@sierpinskichain/sdk/ai`
+  - `@sierpinskichain/sdk/wallet-ui`
+- Added root-level convenience exports from `@sierpinskichain/sdk`:
+  - `HdWallet`
+  - `ContractClient`
+  - `StorageClient`
+  - `AiClient`
+
+### Developer Experience
+- `create-sierpinski-app` scaffold now defaults to single-package onboarding (`@sierpinskichain/sdk`) and SDK subpath imports.
+- Examples updated to use `@sierpinskichain/sdk` and SDK subpaths.
+- Release runbook updated with package surface guidance.
+- Added publish helper script:
+  - `ops/testnet-v1/scripts/publish_sdk_release.sh`
+
+### Validation
+- SDK tests passed.
+- SDK typecheck passed.
+- SDK build passed.
+- Scaffolder tests passed.
+
+### Notes
+- This is a `next` channel prerelease for validation before `latest`.
+- No breaking changes intended for existing `@sierpinskichain/sdk` core client imports.
