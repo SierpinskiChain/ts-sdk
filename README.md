@@ -42,7 +42,27 @@ import { AiClient } from "@sierpinskichain/sdk/ai";
 import { WalletPanel } from "@sierpinskichain/sdk/wallet-ui";
 import { MpcClient, createMpcSigner } from "@sierpinskichain/sdk/mpc";
 import { AppStateClient } from "@sierpinskichain/sdk/app-state";
+import { SiteClient, manifestFromDir, uploadSite } from "@sierpinskichain/sdk/site";
 ```
+
+## Hosting a static site (Fractal)
+
+```ts
+import { SierpinskiClient } from "@sierpinskichain/sdk";
+import { SiteClient, manifestFromDir, uploadSite } from "@sierpinskichain/sdk/site";
+
+const sdk = new SierpinskiClient({ nodeUrl: "https://rpc1.testnet.sierpinskichain.com/rpc" });
+const sites = new SiteClient(sdk, { address: "<owner .sp address>" });
+
+// build the manifest + upload the blobs to the gateway
+const site = await manifestFromDir("dist", { routes: { cleanUrls: true } });
+await uploadSite(site, "https://gateway.example", { writeToken: "…" });
+
+// publish on chain (fee paid in SPC by the owner's balance)
+await sites.publish({ name: "myapp", manifestHash: site.manifestHash });
+```
+
+See `docs/site-hosting.md` for the CLI (`fractal deploy`) and routing rules.
 
 ## WASM contracts (on-chain modules)
 

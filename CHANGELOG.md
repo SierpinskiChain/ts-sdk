@@ -2,6 +2,36 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
+## 1.11.0 - 2026-12-19
+
+### Added
+- **Fractal site hosting client** (`@sierpinskichain/sdk/site`, also exported from
+  the root):
+  - `SiteClient` — `publish` / `renew` / `addDomain` / `removeDomain` / `retire` /
+    `get` (by name, id or derived address) / `list` / `resolveHost`.
+  - `buildManifest` + `manifestFromDir(dir)` — walk a static site into the
+    content-addressed manifest (`{v, entry, fallback, routes, files}`).
+  - `uploadSite` / `uploadBlobs` — idempotent `PUT /blob/:hash` upload to the blob
+    gateway (skips blobs already present).
+  - `normalizeRoutes` / `routesFromFile` and the `Routes` type — declarative
+    `redirects` / `rewrites` / `headers` / `cleanUrls` / `notFound` folded into
+    the manifest (and thus signed via `manifest_hash`).
+  - Derived v3 `.sp` site address: `siteAddressFromPrincipal(ownerU64, name)`,
+    `siteAddress(ownerAddress, name)`, `addressToPrincipal(address)`,
+    `isV3SpAddress` — mirrors `SiteEngine.deriveSiteAddress` in the node
+    (`Base58(blake3("sierpinski-site-v3" ‖ owner_le64 ‖ name)[0..32])`, padded
+    to 44 chars + `.sp`; KAT: owner 7 / `myapp` →
+    `8H3uhhVFTgqe3Bkzhk3ivYhCY7PL6eBgUXuZz4cdbh6e.sp`).
+- **`signCallerAuthPq(key, method, principal, nonce, { chainId })`** — hybrid
+  (Ed25519 ‖ ML-DSA-65) or PQ-only caller-auth envelope over
+  `callerAuthPreimageV3`, for v3-address write RPCs.
+- `contentTypeFor`, `hashBytes`, `sitePathFor`, `siteHost`, `isValidSiteName`,
+  `DEFAULT_ENTRY`, `PERIOD_SECS`, `MAX_PERIODS` helpers.
+
+### Notes
+- `site_id` remains the compact `u64` key on chain; the 47-char v3 `.sp` address
+  is derived from `(owner, name)` and stored on the `SiteRecord`.
+
 ## 1.10.2 - 2026-12-18
 
 ### Changed
