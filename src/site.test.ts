@@ -13,6 +13,7 @@ import {
   isV3SpAddress,
   isValidSiteName,
   manifestFromDir,
+  normalizeRoutes,
   siteAddress,
   siteAddressFromPrincipal,
   siteHost,
@@ -130,6 +131,49 @@ describe("buildManifest", () => {
       ]),
     );
     expect(a.manifestHash).toBe(b.manifestHash);
+  });
+
+  test("routes are normalized, stored in the manifest and change the hash", () => {
+    const files = new Map([["index.html", enc("<html>")]]);
+    const plain = buildManifest(files);
+    const withRoutes = buildManifest(files, {
+      routes: {
+        redirects: { "old": "about.html", "/blog/*": { to: "/docs/*", status: 302 } },
+        rewrites: { "/pricing": "about.html" },
+        headers: { "/assets/*": { "X-Foo": "Bar" } },
+        cleanUrls: true,
+        notFound: "404.html",
+      },
+    });
+    expect(withRoutes.manifest.routes).toEqual({
+      redirects: { "/old": "/about.html", "/blog/*": { to: "/docs/*", status: 302 } },
+      rewrites: { "/pricing": "/about.html" },
+      headers: { "/assets/*": { "x-foo": "Bar" } },
+      cleanUrls: true,
+      notFound: "/404.html",
+    });
+    // routes live in the manifest → the manifest hash changes.
+    expect(withRoutes.manifestHash).not.toBe(plain.manifestHash);
+    // No routes → no `routes` key at all.
+    expect(plain.manifest.routes).toBeUndefined();
+    expect(withRoutes.manifestBytes.byteLength).toBeGreaterThan(plain.manifestBytes.byteLength);
+  });
+
+  test("normalizeRoutes drops empty sections and keeps valid statuses", () => {
+    expect(normalizeRoutes(undefined)).toBeUndefined();
+    expect(normalizeRoutes({})).toBeUndefined();
+    expect(normalizeRoutes({ redirects: {} })).toBeUndefined();
+    expect(
+      normalizeRoutes({ redirects: { "/a": { to: "/b", status: 999 } } }),
+    ).toEqual({ redirects: { "/a": { status: 301, to: "/b" } } });
+    expect(normalizeRoutes({ redirects: { "/a": { to: "/b", status: 308 } } })).toEqual({
+      redirects: { "/a": { status: 308, to: "/b" } },
+    });
+    // External redirect targets are left untouched.
+    expect(normalizeRoutes({ redirects: { "/x": "https://example.com/y" } })).toEqual({
+      redirects: { "/x": "https://example.com/y" },
+    });
+    expect(normalizeRoutes({ cleanUrls: false })).toBeUndefined();
   });
 
   test("custom entry/fallback are respected", () => {

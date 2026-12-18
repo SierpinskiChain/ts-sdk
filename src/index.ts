@@ -457,6 +457,8 @@ export {
   siteAddressFromPrincipal,
   addressToPrincipal,
   isV3SpAddress,
+  normalizeRoutes,
+  routesFromFile,
   DEFAULT_ENTRY,
   PERIOD_SECS,
   MAX_PERIODS,
@@ -475,4 +477,7 @@ export type {
   BuiltSite,
   UploadOptions,
   UploadStats,
+  Routes,
+  RedirectTarget,
+  RouteRedirect,
 } from "./site.js";

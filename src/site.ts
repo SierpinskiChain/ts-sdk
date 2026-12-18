@@ -29,6 +29,37 @@ export interface Manifest {
   entry: string;
   fallback?: string;
   files: Record<string, ManifestFile>;
+  /** Optional declarative routing (see {@link Routes}). */
+  routes?: Routes;
+}
+
+/** A redirect target: a path string, or a path with an explicit status. */
+export type RedirectTarget = string | { to: string; status?: number };
+
+export interface RouteRedirect {
+  to: string;
+  /** 301 (permanent, default), 302, 307 or 308. */
+  status?: number;
+}
+
+/**
+ * Declarative routing stored in the manifest (content-addressed via
+ * `manifest_hash`, so it is signed on chain with the site).
+ *
+ * Pattern keys support an exact path (`/old`) or a trailing `*` wildcard
+ * (`/app/*` → the remainder is substituted for `*` in the target).
+ */
+export interface Routes {
+  /** Old path → new path, or `{ to, status }`. Default status 301. */
+  redirects?: Record<string, RedirectTarget>;
+  /** Path pattern → file path served at that path (no redirect). */
+  rewrites?: Record<string, string>;
+  /** Path pattern → headers added to the response. */
+  headers?: Record<string, Record<string, string>>;
+  /** Serve `/foo.html` at `/foo` (and `/foo/`). Default false. */
+  cleanUrls?: boolean;
+  /** File served with status 404 when nothing else matches (e.g. `/404.html`). */
+  notFound?: string;
 }
 
 export interface SiteRecord {
@@ -157,7 +188,11 @@ export interface BuiltSite {
  */
 export function buildManifest(
   files: Map<string, Uint8Array>,
-  opts: { entry?: string; fallback?: string | null } = {},
+  opts: {
+    entry?: string;
+    fallback?: string | null;
+    routes?: Routes;
+  } = {},
 ): BuiltSite {
   const entry = normalizePath(opts.entry ?? DEFAULT_ENTRY);
   const out: Record<string, ManifestFile> = {};
@@ -177,10 +212,12 @@ export function buildManifest(
     fallback = out[entry] ? entry : out[DEFAULT_ENTRY] ? DEFAULT_ENTRY : undefined;
   }
 
+  const routes = normalizeRoutes(opts.routes);
   const manifest: Manifest = {
     v: 1,
     entry,
     ...(fallback ? { fallback: normalizePath(fallback) } : {}),
+    ...(routes ? { routes } : {}),
     files: out,
   };
   const manifestBytes = new TextEncoder().encode(JSON.stringify(manifest));
@@ -249,13 +286,81 @@ function normalizePath(p: string): string {
   return clean.length > 1 && clean.endsWith("/") ? clean.slice(0, -1) : clean;
 }
 
+function normalizeRouteKey(key: string): string {
+  // Keep a trailing `*` wildcard; normalise the rest like a path.
+  if (key.endsWith("*")) {
+    const base = key.slice(0, -1);
+    const n = normalizePath(base);
+    return (n === "/" ? "/" : n + "/") + "*";
+  }
+  return normalizePath(key);
+}
+
+/** Normalise a Routes object (paths, statuses) and drop empty sections. */
+export function normalizeRoutes(routes: Routes | undefined): Routes | undefined {
+  if (!routes) return undefined;
+  const out: Routes = {};
+
+  if (routes.redirects) {
+    const redirects: Record<string, RedirectTarget> = {};
+    for (const [k, v] of Object.entries(routes.redirects)) {
+      const key = normalizeRouteKey(k);
+      if (typeof v === "string") {
+        redirects[key] = v.startsWith("http://") || v.startsWith("https://") ? v : normalizePath(v) + (key.endsWith("*") && !v.endsWith("*") ? "*" : "");
+      } else {
+        const status = clampRedirectStatus(v.status);
+        redirects[key] = { ...(v.status !== undefined ? { status } : {}), to: v.to.startsWith("http") ? v.to : normalizePath(v.to) + (key.endsWith("*") && !v.to.endsWith("*") ? "*" : "") };
+      }
+    }
+    if (Object.keys(redirects).length > 0) out.redirects = redirects;
+  }
+
+  if (routes.rewrites) {
+    const rewrites: Record<string, string> = {};
+    for (const [k, v] of Object.entries(routes.rewrites)) {
+      rewrites[normalizeRouteKey(k)] = normalizePath(v);
+    }
+    if (Object.keys(rewrites).length > 0) out.rewrites = rewrites;
+  }
+
+  if (routes.headers) {
+    const headers: Record<string, Record<string, string>> = {};
+    for (const [k, v] of Object.entries(routes.headers)) {
+      const clean: Record<string, string> = {};
+      for (const [hk, hv] of Object.entries(v)) clean[hk.toLowerCase()] = String(hv);
+      if (Object.keys(clean).length > 0) headers[normalizeRouteKey(k)] = clean;
+    }
+    if (Object.keys(headers).length > 0) out.headers = headers;
+  }
+
+  if (routes.cleanUrls === true) out.cleanUrls = true;
+  if (routes.notFound) out.notFound = normalizePath(routes.notFound);
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+function clampRedirectStatus(status: number | undefined): number {
+  return status === 302 || status === 307 || status === 308 ? status : 301;
+}
+
+/** Read a `routes` JSON file (e.g. `fractal.json`). */
+export async function routesFromFile(file: string): Promise<Routes> {
+  const fs = await import("node:fs/promises");
+  const raw = JSON.parse(await fs.readFile(file, "utf8")) as Routes;
+  return normalizeRoutes(raw) ?? {};
+}
+
 /**
  * Walk a directory and build the manifest. Node/Bun only (dynamic `node:fs`).
  * Skips dotfiles and `node_modules`.
  */
 export async function manifestFromDir(
   dir: string,
-  opts: { entry?: string; fallback?: string | null; skip?: (rel: string) => boolean } = {},
+  opts: {
+    entry?: string;
+    fallback?: string | null;
+    routes?: Routes;
+    skip?: (rel: string) => boolean;
+  } = {},
 ): Promise<BuiltSite> {
   const fs = await import("node:fs/promises");
   const path = await import("node:path");
