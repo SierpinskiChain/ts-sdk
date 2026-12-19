@@ -33,7 +33,9 @@ export type WalletPanelProps = {
 
 export function validateMnemonicPhrase(phrase: string): string[] | null {
   const words = phrase.trim().split(/\s+/).filter(Boolean);
-  if (words.length !== 16) return null;
+  if (words.length === 0) return null;
+  // `HdWallet.fromMnemonic` validates both formats: 16/17-word legacy phrases
+  // and BIP39 phrases (12/15/18/21/24 words, checksum verified).
   return HdWallet.fromMnemonic(words) ? words : null;
 }
 

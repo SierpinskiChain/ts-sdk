@@ -80,7 +80,14 @@ export class HdWallet {
 
   // ── Factories ───────────────────────────────────────────────────────────────
 
-  /** Create a new wallet. Defaults to BIP39 (12 words, 128-bit). */
+  /**
+   * Create a new wallet: BIP39, **24 words (256-bit)** of entropy by default.
+   *
+   * 256-bit is the Sierpinski standard for new wallets: the chain is
+   * post-quantum, and Grover's algorithm halves seed-search work (a 128-bit
+   * seed leaves ~64-bit PQ security; 256-bit leaves ~128-bit). Pass
+   * `HdWallet.generateBip39(version, 16)` for the 12-word (128-bit) option.
+   */
   static generate(version: AddressVersion = 3): HdWallet {
     return HdWallet.generateBip39(version);
   }
@@ -91,12 +98,12 @@ export class HdWallet {
   }
 
   /**
-   * Create a new BIP39 wallet (12 words / 128-bit by default). Phase 2 helper;
-   * the default `generate()` still creates a legacy wallet until the UI switch.
+   * Create a new BIP39 wallet: **24 words (256-bit)** by default.
+   * `entropyBytes` 16 → 12 words (128-bit, opt-in), 32 → 24 words (standard).
    */
   static generateBip39(
     version: AddressVersion = 3,
-    entropyBytes: 16 | 20 | 24 | 28 | 32 = 16,
+    entropyBytes: 16 | 20 | 24 | 28 | 32 = 32,
     passphrase = "",
   ): HdWallet {
     const entropy = crypto.getRandomValues(new Uint8Array(entropyBytes));

@@ -54,11 +54,18 @@ describe("wallet seed formats", () => {
     expect(restored!.address(0)).toBe(wallet.address(0));
   });
 
-  test("generate() defaults to BIP39 12 words; generateLegacy() stays legacy", () => {
+  test("generate() defaults to BIP39 24 words (256-bit); generateLegacy() stays legacy", () => {
     const wallet = HdWallet.generate();
     expect(wallet.seedFormat).toBe("bip39");
-    expect(wallet.mnemonicWords.length).toBe(12);
+    expect(wallet.mnemonicWords.length).toBe(24);
     expect(wallet.checkedMnemonic).toBe(wallet.mnemonic);
+    // The 24 words round-trip through the BIP39 checksum.
+    expect(HdWallet.fromMnemonic(wallet.mnemonicWords)?.address(0)).toBe(wallet.address(0));
+
+    // 12 words (128-bit) stays available as an explicit opt-in.
+    const lite = HdWallet.generateBip39(3, 16);
+    expect(lite.mnemonicWords.length).toBe(12);
+    expect(HdWallet.fromMnemonic(lite.mnemonicWords)?.address(0)).toBe(lite.address(0));
 
     const legacy = HdWallet.generateLegacy();
     expect(legacy.seedFormat).toBe("legacy-sp-v1");
