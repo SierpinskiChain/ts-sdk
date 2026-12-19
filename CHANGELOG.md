@@ -2,6 +2,16 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
+## Unreleased
+
+### Changed
+- **New wallets are BIP39 24 words (256-bit)** — `HdWallet.generate()` and
+  `HdWallet.generateBip39()` now default to 32 bytes of entropy (24 words,
+  the Sierpinski standard). 12 words (128-bit) stays as an explicit opt-in
+  (`generateBip39(…, 16)`); every valid BIP39 length still imports.
+- `validateMnemonicPhrase` (wallet-ui) accepts BIP39 12–24-word and legacy
+  16/17-word phrases.
+
 ## 1.12.0 - 2026-12-19
 
 ### Added
