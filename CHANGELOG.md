@@ -2,6 +2,23 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
+## 1.14.0 - 2026-12-19
+
+### Added — delegated contract-write sessions
+
+Sign once, then write: the owner signs a `callerDelegateGrant` op; the app then
+signs each `callContract` with the delegate key (no popup per message), scoped
+to one contract method and bounded by expiry / use cap.
+
+- `contractDelegateCallMessage(chainId, owner, contract, method, args, ts, nonce)`
+  — the `spc-contract-call-delegate-v1|…` preimage the delegate key signs.
+- `encodeDelegateGrantOp(input)` — the `caller_delegate_grant` op bytes.
+- `encodeDelegateRevokeOp(owner, grantId, pkHash?)` — the revoke op bytes.
+- `deriveGrantId(owner, delegatePubkey, contract, method)` — matches the node's
+  `delegates.deriveGrantId`.
+- `delegatePubkeyHash(pk)` — BLAKE3-256 of the delegate public key.
+- Types `DelegateGrantInput`; re-exported from the package root.
+
 ## 1.13.0 - 2026-12-19
 
 ### Changed

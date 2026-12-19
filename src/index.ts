@@ -485,3 +485,13 @@ export type {
   SitePrepareParams,
   PreparedSiteOp,
 } from "./site.js";
+
+export {
+  MAX_GRANT_LIFETIME_MS,
+  delegatePubkeyHash,
+  contractDelegateCallMessage,
+  encodeDelegateGrantOp,
+  encodeDelegateRevokeOp,
+  deriveGrantId,
+} from "./delegates.js";
+export type { DelegateGrantInput } from "./delegates.js";
