@@ -2,7 +2,7 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
-## Unreleased
+## 1.13.0 - 2026-12-19
 
 ### Changed
 - **New wallets are BIP39 24 words (256-bit)** — `HdWallet.generate()` and
