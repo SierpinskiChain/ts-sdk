@@ -21,6 +21,7 @@ export type DappMethod =
   | "spc_getBalance"
   | "spc_resolveName"
   | "spc_createDid"
+  | "spc_grantDelegate"
   | "spc_getAccountKind"
   | "spc_openMpcSession";
 
@@ -35,6 +36,20 @@ export interface DappResponse {
   id: string;
   result?: unknown;
   error?: { code: number; message: string };
+}
+
+/** Result of the wallet's `spc_grantDelegate` — a delegated contract-write session. */
+export interface DelegateGrantResult {
+  /** The delegate Ed25519 public key (hex). */
+  delegate_pubkey: string;
+  /** The delegate Ed25519 private key (hex) — a bearer credential for the scope/lifetime. */
+  delegate_priv: string;
+  delegate_alg: number;
+  expiry_ms: number;
+  /** Deterministic grant id (for `callerDelegateRevoke`). */
+  grant_id: string;
+  /** Ready-to-send `callerDelegateGrant` params (includes the owner `proof`). */
+  grant_params?: Record<string, unknown>;
 }
 
 export interface TxParams {
@@ -649,6 +664,21 @@ export class TriWalletProvider {
 
   async createDid(address: string): Promise<string> {
     return connectToTriWallet(this.walletUrl, "spc_createDid", [address]) as Promise<string>;
+  }
+
+  /**
+   * Delegated contract-write session: ask the wallet to authorize a delegate
+   * key for ONE contract method until an expiry. Returns the delegate key and
+   * the owner-signed grant (`grant_params` ready for `callerDelegateGrant`).
+   */
+  async grantDelegate(params: {
+    contract: string;
+    method: string;
+    expiryMs?: number;
+    maxUses?: number;
+    nonce?: number;
+  }): Promise<DelegateGrantResult> {
+    return connectToTriWallet(this.walletUrl, "spc_grantDelegate", [params]) as Promise<DelegateGrantResult>;
   }
 
   /** How the wallet controls `address`: single key or a threshold group. */
