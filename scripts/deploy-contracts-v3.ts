@@ -291,7 +291,11 @@ async function main() {
       const params: Record<string, unknown> = {
         name: spec.name,
         wasm,
-        pubkey: hex(d.edPub),
+        // No explicit `pubkey` for a v3 deployer: the node binds it to the
+        // caller address as an alg-1 v3 key, which a hybrid (alg-4) caller
+        // address never matches ("pubkey does not match caller"). The node
+        // takes the Ed25519 key from the signed `caller_pubkey` instead.
+        ...(d.address.length === 47 ? {} : { pubkey: hex(d.edPub) }),
         caller: d.address,
         caller_principal: d.address,
         ...callerAuth(d.key, "deployContract", principal),
