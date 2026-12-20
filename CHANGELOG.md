@@ -2,6 +2,13 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
+## 1.15.0 - 2026-12-20
+
+### Added
+- `client.rpcBatch(requests)` — send many reads in one round-trip via the node's
+  `rpcBatch` method. Returns one `{ result }` / `{ error }` per request
+  (`requests: [{ method, params }]`); works through the Fractal `/api/rpc` edge.
+
 ## 1.14.0 - 2026-12-19
 
 ### Added — delegated contract-write sessions

@@ -18,6 +18,7 @@ import type {
   SierpinskiClientConfig,
   RpcRequest,
   RpcResponse,
+  RpcError,
   NodeInfo,
   Block,
   Transaction,
@@ -275,6 +276,38 @@ export class SierpinskiClient {
   /** Generic JSON-RPC call for SDK extension packages. */
   rpc<T>(method: string, params?: unknown): Promise<T> {
     return this.#rpc<T>(method, withDefaultCallerPrincipal(params));
+  }
+
+  /**
+   * Batch many RPC calls into one round-trip.
+   *
+   * Sends the named `rpcBatch` method (works through the Fractal `/api/rpc`
+   * edge, which allows objects only) and unwraps the per-item envelopes. Each
+   * item carries `result` or `error`; the batch itself resolves unless the
+   * RPC transport fails.
+   *
+   * ```ts
+   * const [info, bal] = await client.rpcBatch([
+   *   { method: "getNodeInfo", params: {} },
+   *   { method: "getBalance", params: { address } },
+   * ]);
+   * ```
+   */
+  async rpcBatch<T = unknown>(
+    requests: Array<{ method: string; params?: unknown }>,
+  ): Promise<Array<{ result?: T; error?: RpcError }>> {
+    const result = await this.#rpc<{
+      results: Array<{ id?: unknown; result?: T; error?: RpcError }>;
+    }>("rpcBatch", {
+      requests: requests.map((r, i) => ({
+        method: r.method,
+        params: withDefaultCallerPrincipal(r.params),
+        id: i + 1,
+      })),
+    });
+    return (result.results ?? []).map((item) =>
+      item.error !== undefined ? { error: item.error } : { result: item.result },
+    );
   }
 
   // ── General RPC convenience methods ─────────────────────────────────────

@@ -404,6 +404,30 @@ describe("SierpinskiClient", () => {
     expect(body.params.caller_principal).toBe(0);
   });
 
+  test("rpcBatch sends one rpcBatch call and unwraps per-item results/errors", async () => {
+    fetchMock.mockResolvedValueOnce(
+      rpcOk({
+        results: [
+          { jsonrpc: "2.0", id: 1, result: { chain_id: 2 } },
+          { jsonrpc: "2.0", id: 2, error: { code: -32601, message: "Method not found" } },
+        ],
+      }),
+    );
+    const out = await client.rpcBatch<{ chain_id: number }>([
+      { method: "getNodeInfo", params: {} },
+      { method: "noSuch", params: {} },
+    ]);
+    expect(out.length).toBe(2);
+    expect(out[0].result?.chain_id).toBe(2);
+    expect(out[1].error?.code).toBe(-32601);
+    const body = JSON.parse(
+      (fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string,
+    ) as { method: string; params: { requests: Array<{ method: string; id: number }> } };
+    expect(body.method).toBe("rpcBatch");
+    expect(body.params.requests.map((r) => r.method)).toEqual(["getNodeInfo", "noSuch"]);
+    expect(body.params.requests[0].id).toBe(1);
+  });
+
   test("createEscrow serializes escrow bigint fields as JSON numbers", async () => {
     fetchMock.mockResolvedValueOnce(
       rpcOk({ accepted: true, escrow_id: "9001", status: "created" }),
