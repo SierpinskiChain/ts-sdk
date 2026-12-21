@@ -8,6 +8,16 @@ All notable changes to `@sierpinskichain/sdk` are documented in this file.
 - `client.rpcBatch(requests)` — send many reads in one round-trip via the node's
   `rpcBatch` method. Returns one `{ result }` / `{ error }` per request
   (`requests: [{ method, params }]`); works through the Fractal `/api/rpc` edge.
+- Types `RpcBatchRequest` and `RpcBatchResult<T>` (discriminated union:
+  `{ result }` or `{ error }`) exported from the package root.
+
+### Hardened
+- `rpcBatch` splits requests past the per-call cap (100) across several
+  `rpcBatch` POSTs and keeps results aligned 1:1 with the input.
+- Results are aligned by `id`: a missing slot returns a per-item error instead
+  of shifting later results onto the wrong request.
+- The handler's batch-level `{"accepted":false,"error":"…"}` answer is surfaced
+  as a per-item `{ error }` for every request.
 
 ## 1.14.0 - 2026-12-19
 

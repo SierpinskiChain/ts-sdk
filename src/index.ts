@@ -107,6 +107,8 @@ export type {
   RpcRequest,
   RpcResponse,
   RpcError,
+  RpcBatchRequest,
+  RpcBatchResult,
   EscrowMode,
   EscrowStatus,
   EscrowOutcome,

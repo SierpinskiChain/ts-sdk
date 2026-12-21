@@ -428,6 +428,71 @@ describe("SierpinskiClient", () => {
     expect(body.params.requests[0].id).toBe(1);
   });
 
+  test("rpcBatch returns an empty list without a round-trip", async () => {
+    const out = await client.rpcBatch([]);
+    expect(out).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test("rpcBatch splits requests past the per-call cap and keeps order", async () => {
+    // 150 requests -> two rpcBatch POSTs (cap 100), results aligned 1:1.
+    fetchMock.mockImplementation(async (_url: unknown, init: RequestInit) => {
+      const body = JSON.parse(String(init.body)) as {
+        params: { requests: Array<{ id: number }> };
+      };
+      return rpcOk({
+        results: body.params.requests.map((r) => ({
+          jsonrpc: "2.0",
+          id: r.id,
+          result: { n: r.id },
+        })),
+      });
+    });
+    const reqs = Array.from({ length: 150 }, (_, i) => ({
+      method: "getBlock",
+      params: { height: i + 1 },
+    }));
+    const out = await client.rpcBatch<{ n: number }>(reqs);
+    expect(out).toHaveLength(150);
+    expect(fetchMock.mock.calls.length).toBe(2);
+    // IDs restart per POST; the helper aligns them back to the request order.
+    expect(out[0].result?.n).toBe(1);
+    expect(out[99].result?.n).toBe(100);
+    expect(out[100].result?.n).toBe(1);
+    expect(out[149].result?.n).toBe(50);
+  });
+
+  test("rpcBatch aligns results by id when a slot is dropped", async () => {
+    fetchMock.mockResolvedValueOnce(
+      rpcOk({
+        results: [
+          { jsonrpc: "2.0", id: 1, result: { a: 1 } },
+          // id 2 missing
+          { jsonrpc: "2.0", id: 3, result: { c: 3 } },
+        ],
+      }),
+    );
+    const out = await client.rpcBatch<Record<string, number>>([
+      { method: "getBlock", params: { height: 1 } },
+      { method: "getBlock", params: { height: 2 } },
+      { method: "getBlock", params: { height: 3 } },
+    ]);
+    expect(out[0]).toEqual({ result: { a: 1 } });
+    expect(out[1].error?.message).toContain("missing");
+    expect(out[2]).toEqual({ result: { c: 3 } });
+  });
+
+  test("rpcBatch turns the handler's batch-level error into per-item errors", async () => {
+    fetchMock.mockResolvedValueOnce(rpcOk({ accepted: false, error: "batch too large (max 1000)" }));
+    const out = await client.rpcBatch([
+      { method: "getBlock", params: { height: 1 } },
+      { method: "getBlock", params: { height: 2 } },
+    ]);
+    expect(out).toHaveLength(2);
+    expect(out[0].error?.message).toBe("batch too large (max 1000)");
+    expect(out[1].error?.message).toBe("batch too large (max 1000)");
+  });
+
   test("createEscrow serializes escrow bigint fields as JSON numbers", async () => {
     fetchMock.mockResolvedValueOnce(
       rpcOk({ accepted: true, escrow_id: "9001", status: "created" }),

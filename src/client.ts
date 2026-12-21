@@ -19,6 +19,8 @@ import type {
   RpcRequest,
   RpcResponse,
   RpcError,
+  RpcBatchRequest,
+  RpcBatchResult,
   NodeInfo,
   Block,
   Transaction,
@@ -283,21 +285,40 @@ export class SierpinskiClient {
    *
    * Sends the named `rpcBatch` method (works through the Fractal `/api/rpc`
    * edge, which allows objects only) and unwraps the per-item envelopes. Each
-   * item carries `result` or `error`; the batch itself resolves unless the
-   * RPC transport fails.
+   * item is either `{ result }` or `{ error }`; the batch itself rejects only
+   * when the RPC transport fails. Requests longer than the node's per-batch cap
+   * (`MAX_BATCH_CALLS`, kept below the node's 1000-item limit and the 128 KiB
+   * response buffer) are split across several `rpcBatch` calls; the results
+   * still line up 1:1 with `requests`.
    *
    * ```ts
    * const [info, bal] = await client.rpcBatch([
    *   { method: "getNodeInfo", params: {} },
    *   { method: "getBalance", params: { address } },
    * ]);
+   * if (info.result) { ... }
+   * if (bal.error) { ... }
    * ```
    */
   async rpcBatch<T = unknown>(
-    requests: Array<{ method: string; params?: unknown }>,
-  ): Promise<Array<{ result?: T; error?: RpcError }>> {
+    requests: RpcBatchRequest[],
+  ): Promise<RpcBatchResult<T>[]> {
+    if (requests.length === 0) return [];
+    const out: RpcBatchResult<T>[] = [];
+    for (let start = 0; start < requests.length; start += MAX_BATCH_CALLS) {
+      const slice = requests.slice(start, start + MAX_BATCH_CALLS);
+      out.push(...(await this.#rpcBatchOnce<T>(slice)));
+    }
+    return out;
+  }
+
+  async #rpcBatchOnce<T>(requests: RpcBatchRequest[]): Promise<RpcBatchResult<T>[]> {
     const result = await this.#rpc<{
-      results: Array<{ id?: unknown; result?: T; error?: RpcError }>;
+      results?: Array<{ id?: unknown; result?: T; error?: RpcError }>;
+      // The batch handler answers `{"accepted":false,"error":"…"}` for a
+      // malformed batch rather than a JSON-RPC error object.
+      accepted?: boolean;
+      error?: unknown;
     }>("rpcBatch", {
       requests: requests.map((r, i) => ({
         method: r.method,
@@ -305,9 +326,31 @@ export class SierpinskiClient {
         id: i + 1,
       })),
     });
-    return (result.results ?? []).map((item) =>
-      item.error !== undefined ? { error: item.error } : { result: item.result },
-    );
+
+    if (!Array.isArray(result?.results)) {
+      const message =
+        typeof result?.error === "string"
+          ? result.error
+          : ((result?.error as { message?: string } | undefined)?.message ??
+            "rpcBatch returned no results");
+      return requests.map(() => ({ error: { code: -32600, message } }));
+    }
+
+    // Align by `id` (the node answers in order, but a dropped slot must not
+    // shift the rest of the batch onto the wrong requests).
+    const byId = new Map<number, { result?: T; error?: RpcError }>();
+    for (const item of result.results) {
+      const id = Number(item?.id);
+      if (Number.isFinite(id)) byId.set(id, item);
+    }
+    return requests.map((_, i) => {
+      const item = byId.get(i + 1);
+      if (!item) {
+        return { error: { code: -32603, message: "missing batch item in rpcBatch response" } };
+      }
+      if (item.error !== undefined) return { error: item.error };
+      return { result: item.result as T };
+    });
   }
 
   // ── General RPC convenience methods ─────────────────────────────────────
@@ -835,6 +878,13 @@ type RpcAttempt<T> =
   | { ok: true; value: T }
   | { ok: false; retryable: true; error: RpcHttpError | RpcNetworkError }
   | { ok: false; retryable: false; error: RpcResponseError | RpcHttpError };
+
+/**
+ * Requests per `rpcBatch` POST. The node caps a batch at 1000 items and the
+ * response buffer at 128 KiB; 100 keeps a batch comfortably inside both (a
+ * `getBlockTransactions` item can be several KB).
+ */
+const MAX_BATCH_CALLS = 100;
 
 async function sleep(ms: number): Promise<void> {
   await new Promise<void>((resolve) => setTimeout(resolve, ms));

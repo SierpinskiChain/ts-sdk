@@ -25,6 +25,20 @@ export interface RpcError {
   data?: unknown;
 }
 
+/** One request inside a `client.rpcBatch(...)` call. */
+export interface RpcBatchRequest {
+  method: string;
+  params?: unknown;
+}
+
+/**
+ * One entry of a `client.rpcBatch(...)` result, aligned to the request order.
+ * Discriminate on `"result" in item` / `"error" in item` (or `item.error`).
+ */
+export type RpcBatchResult<T = unknown> =
+  | { result: T; error?: undefined }
+  | { result?: undefined; error: RpcError };
+
 // ── Domain types ─────────────────────────────────────────────────────────────
 
 export interface NodeInfo {
