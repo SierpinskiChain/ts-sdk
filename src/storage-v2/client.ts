@@ -471,6 +471,32 @@ export class StorageV2 {
     };
   }
 
+  /**
+   * Pin an object (`storagePin`): a pinned object is never tiered out / GC-eligible.
+   * Only the recorded owner (when the object has one) may change the pin.
+   */
+  async pin(id: string): Promise<{ id: string; pinned: boolean }> {
+    return this.#setPin("storagePin", id);
+  }
+
+  /** Unpin an object (`storageUnpin`): it becomes GC-eligible again. */
+  async unpin(id: string): Promise<{ id: string; pinned: boolean }> {
+    return this.#setPin("storageUnpin", id);
+  }
+
+  async #setPin(method: "storagePin" | "storageUnpin", id: string): Promise<{ id: string; pinned: boolean }> {
+    let raw: { accepted?: unknown; id?: unknown; pinned?: unknown };
+    try {
+      raw = await this.#sdk.rpc(method, { id });
+    } catch (error) {
+      throw mapStorageError(error);
+    }
+    return {
+      id: typeof raw.id === "string" && raw.id ? raw.id : id,
+      pinned: raw.pinned === true,
+    };
+  }
+
   /** Caller's quota via `storageQuota`. */
   async quota(): Promise<StorageV2Quota> {
     let raw: QuotaWireResult;
