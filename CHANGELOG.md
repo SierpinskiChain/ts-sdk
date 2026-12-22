@@ -2,6 +2,14 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
+## 1.17.0 - 2026-12-22
+
+### Added — `StorageV2.pin` / `unpin`
+
+- `StorageV2.pin(id)` → `{ id, pinned }` via `storagePin`; `unpin(id)` via
+  `storageUnpin`. A pinned object is never tiered out / GC-eligible; only the
+  recorded owner (when the object has one) may change the pin.
+
 ## 1.16.0 - 2026-12-22
 
 ### Added — Storage v2 (`@sierpinskichain/sdk/storage-v2`)
