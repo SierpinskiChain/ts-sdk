@@ -26,12 +26,37 @@ import {
 
 // ── Shared test vectors (single source of truth) ─────────────────────────────
 
-const VECTORS = JSON.parse(
-  readFileSync(
-    new URL("../../../../zig/src/core/storage_v2_vectors.json", import.meta.url),
-    "utf8",
-  ),
-) as {
+// The vectors live in the monorepo at `zig/src/core/storage_v2_vectors.json`
+// and are bundled with the SDK as `./vectors.json` (the standalone ts-sdk
+// mirror has no `zig/`). Prefer the bundled copy; when the monorepo file is
+// present (running from the monorepo), assert the two are identical so the
+// bundled copy cannot drift from the node's single source of truth.
+function loadVectors(): string {
+  const bundled = new URL("./vectors.json", import.meta.url);
+  const monorepo = new URL("../../../../zig/src/core/storage_v2_vectors.json", import.meta.url);
+  let bundledText: string | null = null;
+  try {
+    bundledText = readFileSync(bundled, "utf8");
+  } catch {
+    bundledText = null;
+  }
+  let monoText: string | null = null;
+  try {
+    monoText = readFileSync(monorepo, "utf8");
+  } catch {
+    monoText = null;
+  }
+  if (bundledText !== null && monoText !== null && bundledText !== monoText) {
+    throw new Error(
+      "storage-v2 vectors drift: sdk/ts/src/storage-v2/vectors.json != zig/src/core/storage_v2_vectors.json",
+    );
+  }
+  const text = bundledText ?? monoText;
+  if (text === null) throw new Error("storage-v2 vectors not found (bundled or monorepo)");
+  return text;
+}
+
+const VECTORS = JSON.parse(loadVectors()) as {
   placement: {
     uniform4: PlacementVector[];
     weighted: PlacementVector[];
