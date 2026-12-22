@@ -3,11 +3,16 @@ import { blake3 } from "@noble/hashes/blake3";
 import { bytesToHex } from "@noble/hashes/utils";
 import {
   MAX_GRANT_LIFETIME_MS,
+  STORAGE_DELEGATE_SCOPE,
   contractDelegateCallMessage,
   delegatePubkeyHash,
   deriveGrantId,
   encodeDelegateGrantOp,
   encodeDelegateRevokeOp,
+  storageDelegateArgsDelete,
+  storageDelegateArgsPut,
+  storageDelegateCallMessage,
+  storageShardsDigestHex,
 } from "./delegates.js";
 
 const OWNER = "1Am2JgpMyK9aGs4oe8kW5xQ6kr8XA5wtHRcahTvF1oSF.sp";
@@ -84,6 +89,42 @@ describe("delegated contract-write sessions", () => {
     expect(op.length).toBe(48);
     expect(u64At(op, 0)).toBe(ownerU64(OWNER));
     expect(u64At(op, 40)).toBe(0x1122334455667788n);
+  });
+});
+
+describe("storage delegate scope", () => {
+  test("storage preimage matches the node's spc-storage-delegate-v1 string", () => {
+    const msg = storageDelegateCallMessage(7, OWNER, "storagePut", "put|id|1|0|0|o|d", 1700000000000, 5);
+    expect(new TextDecoder().decode(msg)).toBe(
+      `spc-storage-delegate-v1|7|${OWNER}|storagePut|put|id|1|0|0|o|d|1700000000000|5`,
+    );
+  });
+
+  test("scope sentinel is the literal \"storage\" (not a .sp address)", () => {
+    expect(STORAGE_DELEGATE_SCOPE).toBe("storage");
+  });
+
+  test("shards digest is independent of chunking for one shard and binds length", () => {
+    const a = new Uint8Array([1, 2, 3]);
+    const d1 = storageShardsDigestHex([a]);
+    expect(d1).toBe(storageShardsDigestHex([new Uint8Array([1, 2, 3])]));
+    expect(d1).not.toBe(storageShardsDigestHex([new Uint8Array([1, 2])]));
+  });
+
+  test("storagePut args are canonical and change with the payload", () => {
+    const shards = [new Uint8Array([104, 105])];
+    const id = "a".repeat(64);
+    const a1 = storageDelegateArgsPut({ idHex: id, k: 1, p: 0, pinned: false, owner: OWNER, shards });
+    expect(a1).toBe(`put|${id}|1|0|0|${OWNER}|${storageShardsDigestHex(shards)}`);
+    const a2 = storageDelegateArgsPut({ idHex: id, k: 1, p: 0, pinned: true, owner: OWNER, shards });
+    expect(a2).not.toBe(a1); // pin flips the canonical arg
+    const a3 = storageDelegateArgsPut({ idHex: id, k: 1, p: 0, pinned: false, owner: OWNER, shards: [new Uint8Array([104, 106])] });
+    expect(a3).not.toBe(a1); // payload digest changes
+  });
+
+  test("storageDelete args are canonical", () => {
+    const id = "b".repeat(64);
+    expect(storageDelegateArgsDelete(id)).toBe(`del|${id}`);
   });
 });
 

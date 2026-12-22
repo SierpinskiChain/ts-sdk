@@ -39,6 +39,89 @@ export function contractDelegateCallMessage(
   );
 }
 
+// ── Storage delegate scope (docs/delegated-contract-write-session.md §5.9) ──
+//
+// A storage grant (contract_sp = "storage") lets a delegate key sign the
+// Storage v2 write RPCs (storagePut / storageDelete). The preimage has its own
+// domain and binds the canonical storage args — mirrors
+// `state_op_proof.storageDelegatePreimage` / `storageDelegateArgs*` on the node.
+
+/** Reserved `contract_sp` scope a storage delegate grant is keyed by (not a `.sp` address). */
+export const STORAGE_DELEGATE_SCOPE = "storage";
+
+/**
+ * `spc-storage-delegate-v1|<chain_id>|<owner_sp>|<method>|<args>|<ts_ms>|<nonce>`
+ * The exact UTF-8 string the delegate key signs for a delegated storage RPC.
+ */
+export function storageDelegateCallMessage(
+  chainId: number | bigint,
+  owner: string,
+  method: string,
+  args: string,
+  timestampMs: number,
+  nonce: number,
+): Uint8Array {
+  return new TextEncoder().encode(
+    `spc-storage-delegate-v1|${chainId}|${owner}|${method}|${args}|${timestampMs}|${nonce}`,
+  );
+}
+
+/**
+ * BLAKE3 over the decoded shard bytes in index order → lowercase hex — mirrors
+ * `state_op_proof.storageShardsDigestHex` (4-byte LE count, then each shard's
+ * 4-byte LE length + bytes). The client hashes the bytes before base64; the
+ * node hashes them after base64 decode, so both see the same bytes.
+ */
+export function storageShardsDigestHex(shards: Uint8Array[]): string {
+  const n = shards.length;
+  const countLe = new Uint8Array(4);
+  new DataView(countLe.buffer).setUint32(0, n, true);
+  const pieces: Uint8Array[] = [countLe];
+  for (const s of shards) {
+    const lenLe = new Uint8Array(4);
+    new DataView(lenLe.buffer).setUint32(0, s.length, true);
+    pieces.push(lenLe, s);
+  }
+  const total = pieces.reduce((acc, p) => acc + p.length, 0);
+  const joined = new Uint8Array(total);
+  let pos = 0;
+  for (const p of pieces) {
+    joined.set(p, pos);
+    pos += p.length;
+  }
+  return bytesToHex(blake3(joined));
+}
+
+/**
+ * Canonical args for a delegated `storagePut`:
+ * `put|<id_hex>|<k>|<p>|<pin 0|1>|<owner>|<blake3(shards) hex>`.
+ * Mirrors `state_op_proof.storageDelegateArgsPut`.
+ */
+export function storageDelegateArgsPut(input: {
+  idHex: string;
+  k: number;
+  p: number;
+  pinned: boolean;
+  owner: string;
+  shards: Uint8Array[];
+}): string {
+  const digest = storageShardsDigestHex(input.shards);
+  return `put|${input.idHex}|${input.k}|${input.p}|${input.pinned ? 1 : 0}|${input.owner}|${digest}`;
+}
+
+/** Canonical args for a delegated `storageDelete`: `del|<id_hex>`. */
+export function storageDelegateArgsDelete(idHex: string): string {
+  return `del|${idHex}`;
+}
+
+function bytesToHex(bytes: Uint8Array): string {
+  let out = "";
+  for (let i = 0; i < bytes.length; i++) {
+    out += bytes[i].toString(16).padStart(2, "0");
+  }
+  return out;
+}
+
 export interface DelegateGrantInput {
   /** Owner account `.sp` address (the grant's owner; must equal the tx signer). */
   owner: string;
