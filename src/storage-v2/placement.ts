@@ -35,11 +35,15 @@ export interface PlacementNode {
   id: number;
   /** Advertised capacity in bytes (or relative weight); non-negative. */
   capacity: number;
+  /** Pyramid set label for set-spread placement. Omitted/0 → the node is its
+   * own set (historical top-k behaviour). */
+  set?: number;
 }
 
 interface ScoredNode {
   id: number;
   score: number;
+  set: number;
 }
 
 /**
@@ -74,14 +78,37 @@ export function placementFor(
     const u = (h + 0.5) / TWO_POW_64;
     const w = node.capacity / totalCapacity;
     const score = Math.round((w / -Math.log(u)) * 1e9);
-    return { id: node.id, score };
+    const set = node.set !== undefined && node.set !== 0 ? node.set : node.id;
+    return { id: node.id, score, set };
   });
 
   scored.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
     return a.id - b.id;
   });
-  return scored.slice(0, k).map((entry) => entry.id);
+
+  // Set-spread: pass 1 takes one holder per distinct set (best score first);
+  // pass 2 fills any remaining slots from the rest (distinct nodes) by score.
+  // Unlabelled providers (set = own id) are each their own set → plain top-k.
+  const want = Math.min(k, scored.length);
+  const chosen: number[] = [];
+  const usedSets = new Set<number>();
+  for (const s of scored) {
+    if (chosen.length >= want) break;
+    if (usedSets.has(s.set)) continue;
+    usedSets.add(s.set);
+    chosen.push(s.id);
+  }
+  if (chosen.length < want) {
+    const chosenSet = new Set(chosen);
+    for (const s of scored) {
+      if (chosen.length >= want) break;
+      if (chosenSet.has(s.id)) continue;
+      chosenSet.add(s.id);
+      chosen.push(s.id);
+    }
+  }
+  return chosen;
 }
 
 /**

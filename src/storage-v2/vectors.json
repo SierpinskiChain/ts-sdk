@@ -1,1247 +1,1395 @@
 {
- "version": "sierpinski-storage-v2-vectors-v1",
- "hrw": {
-  "domain": "sierpinski-hrw-v1",
-  "hash": "blake3",
-  "score": "round((cap/total_cap) / -ln((h+0.5)/2^64) * 1e9); pick top K desc; tie -> lower node id",
-  "hBytes": "first 8 bytes of blake3(utf8('sierpinski-hrw-v1|' + keyHex + '|' + decimal(nodeId))) as u64 LE"
- },
- "placement": {
-  "uniform4": [
-   {
-    "key": "299831597a1e97bc9fffd8663ab30324151c8f1425e718a837c60ccd6a599d76",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
+  "version": "sierpinski-storage-v2-vectors-v1",
+  "hrw": {
+    "domain": "sierpinski-hrw-v1",
+    "hash": "blake3",
+    "score": "round((cap/total_cap) / -ln((h+0.5)/2^64) * 1e9); pick top K desc; tie -> lower node id",
+    "hBytes": "first 8 bytes of blake3(utf8('sierpinski-hrw-v1|' + keyHex + '|' + decimal(nodeId))) as u64 LE"
+  },
+  "placement": {
+    "uniform4": [
+      {
+        "key": "299831597a1e97bc9fffd8663ab30324151c8f1425e718a837c60ccd6a599d76",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          1,
+          3,
+          0
+        ]
+      },
+      {
+        "key": "d3044005ffc012690238508d9810b44c43e4a47d5a01b304afc88b501044fd88",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          3,
+          1,
+          2
+        ]
+      },
+      {
+        "key": "b536aa79985185551b5b7abe75f6bb35b5092b90e7c35dffe72a3daa386cfb9c",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "key": "f0f1309b00cb596e9f23075d6e7200d31c0fa49c52c572bb1710dfc81ed0c2df",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          2,
+          1,
+          3
+        ]
+      },
+      {
+        "key": "bc3871d6c7bda5bdb22a6fb2d48f526fe61de9eaaa7d1ecd7495f6c166641a7b",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          1,
+          0,
+          3
+        ]
+      },
+      {
+        "key": "173e945678105e05670913d892dc3bdfbbf27b669c161c88e819f7d9b3f78be4",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          0,
+          3,
+          1
+        ]
+      },
+      {
+        "key": "386fed836a7290fea834e8c31909091f107be2c82f8fce93cf4705552116ac6a",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          3,
+          0,
+          1
+        ]
+      },
+      {
+        "key": "14459149c1d0de1829bf282ceb07493d13a8e49f47029f4d7ddc02d11e292fea",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          1,
+          2,
+          0
+        ]
+      }
     ],
-    "expect": [
-     1,
-     3,
-     0
-    ]
-   },
-   {
-    "key": "d3044005ffc012690238508d9810b44c43e4a47d5a01b304afc88b501044fd88",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
+    "weighted": [
+      {
+        "key": "299831597a1e97bc9fffd8663ab30324151c8f1425e718a837c60ccd6a599d76",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 2000
+          },
+          {
+            "id": 2,
+            "capacity": 500
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          1,
+          3,
+          0
+        ]
+      },
+      {
+        "key": "d3044005ffc012690238508d9810b44c43e4a47d5a01b304afc88b501044fd88",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 2000
+          },
+          {
+            "id": 2,
+            "capacity": 500
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          1,
+          3,
+          0
+        ]
+      },
+      {
+        "key": "b536aa79985185551b5b7abe75f6bb35b5092b90e7c35dffe72a3daa386cfb9c",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 2000
+          },
+          {
+            "id": 2,
+            "capacity": 500
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "key": "f0f1309b00cb596e9f23075d6e7200d31c0fa49c52c572bb1710dfc81ed0c2df",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 2000
+          },
+          {
+            "id": 2,
+            "capacity": 500
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          2,
+          1,
+          3
+        ]
+      },
+      {
+        "key": "bc3871d6c7bda5bdb22a6fb2d48f526fe61de9eaaa7d1ecd7495f6c166641a7b",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 2000
+          },
+          {
+            "id": 2,
+            "capacity": 500
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          1,
+          0,
+          3
+        ]
+      },
+      {
+        "key": "173e945678105e05670913d892dc3bdfbbf27b669c161c88e819f7d9b3f78be4",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 2000
+          },
+          {
+            "id": 2,
+            "capacity": 500
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          0,
+          3,
+          1
+        ]
+      },
+      {
+        "key": "386fed836a7290fea834e8c31909091f107be2c82f8fce93cf4705552116ac6a",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 2000
+          },
+          {
+            "id": 2,
+            "capacity": 500
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          3,
+          0,
+          1
+        ]
+      },
+      {
+        "key": "14459149c1d0de1829bf282ceb07493d13a8e49f47029f4d7ddc02d11e292fea",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 2000
+          },
+          {
+            "id": 2,
+            "capacity": 500
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          1,
+          2,
+          0
+        ]
+      }
     ],
-    "expect": [
-     3,
-     1,
-     2
-    ]
-   },
-   {
-    "key": "b536aa79985185551b5b7abe75f6bb35b5092b90e7c35dffe72a3daa386cfb9c",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
+    "k1": [
+      {
+        "key": "299831597a1e97bc9fffd8663ab30324151c8f1425e718a837c60ccd6a599d76",
+        "k": 1,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          1
+        ]
+      },
+      {
+        "key": "d3044005ffc012690238508d9810b44c43e4a47d5a01b304afc88b501044fd88",
+        "k": 1,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          3
+        ]
+      },
+      {
+        "key": "b536aa79985185551b5b7abe75f6bb35b5092b90e7c35dffe72a3daa386cfb9c",
+        "k": 1,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          2
+        ]
+      },
+      {
+        "key": "f0f1309b00cb596e9f23075d6e7200d31c0fa49c52c572bb1710dfc81ed0c2df",
+        "k": 1,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          2
+        ]
+      },
+      {
+        "key": "bc3871d6c7bda5bdb22a6fb2d48f526fe61de9eaaa7d1ecd7495f6c166641a7b",
+        "k": 1,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          1
+        ]
+      },
+      {
+        "key": "173e945678105e05670913d892dc3bdfbbf27b669c161c88e819f7d9b3f78be4",
+        "k": 1,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          0
+        ]
+      },
+      {
+        "key": "386fed836a7290fea834e8c31909091f107be2c82f8fce93cf4705552116ac6a",
+        "k": 1,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          3
+        ]
+      },
+      {
+        "key": "14459149c1d0de1829bf282ceb07493d13a8e49f47029f4d7ddc02d11e292fea",
+        "k": 1,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000
+          },
+          {
+            "id": 1,
+            "capacity": 1000
+          },
+          {
+            "id": 2,
+            "capacity": 1000
+          },
+          {
+            "id": 3,
+            "capacity": 1000
+          }
+        ],
+        "expect": [
+          1
+        ]
+      }
     ],
-    "expect": [
-     2,
-     1,
-     0
-    ]
-   },
-   {
-    "key": "f0f1309b00cb596e9f23075d6e7200d31c0fa49c52c572bb1710dfc81ed0c2df",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     2,
-     1,
-     3
-    ]
-   },
-   {
-    "key": "bc3871d6c7bda5bdb22a6fb2d48f526fe61de9eaaa7d1ecd7495f6c166641a7b",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     1,
-     0,
-     3
-    ]
-   },
-   {
-    "key": "173e945678105e05670913d892dc3bdfbbf27b669c161c88e819f7d9b3f78be4",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     0,
-     3,
-     1
-    ]
-   },
-   {
-    "key": "386fed836a7290fea834e8c31909091f107be2c82f8fce93cf4705552116ac6a",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     3,
-     0,
-     1
-    ]
-   },
-   {
-    "key": "14459149c1d0de1829bf282ceb07493d13a8e49f47029f4d7ddc02d11e292fea",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     1,
-     2,
-     0
-    ]
-   }
-  ],
-  "weighted": [
-   {
-    "key": "299831597a1e97bc9fffd8663ab30324151c8f1425e718a837c60ccd6a599d76",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 2000
-     },
-     {
-      "id": 2,
-      "capacity": 500
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     1,
-     3,
-     0
-    ]
-   },
-   {
-    "key": "d3044005ffc012690238508d9810b44c43e4a47d5a01b304afc88b501044fd88",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 2000
-     },
-     {
-      "id": 2,
-      "capacity": 500
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     1,
-     3,
-     0
-    ]
-   },
-   {
-    "key": "b536aa79985185551b5b7abe75f6bb35b5092b90e7c35dffe72a3daa386cfb9c",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 2000
-     },
-     {
-      "id": 2,
-      "capacity": 500
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     2,
-     1,
-     0
-    ]
-   },
-   {
-    "key": "f0f1309b00cb596e9f23075d6e7200d31c0fa49c52c572bb1710dfc81ed0c2df",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 2000
-     },
-     {
-      "id": 2,
-      "capacity": 500
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     2,
-     1,
-     3
-    ]
-   },
-   {
-    "key": "bc3871d6c7bda5bdb22a6fb2d48f526fe61de9eaaa7d1ecd7495f6c166641a7b",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 2000
-     },
-     {
-      "id": 2,
-      "capacity": 500
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     1,
-     0,
-     3
-    ]
-   },
-   {
-    "key": "173e945678105e05670913d892dc3bdfbbf27b669c161c88e819f7d9b3f78be4",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 2000
-     },
-     {
-      "id": 2,
-      "capacity": 500
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     0,
-     3,
-     1
-    ]
-   },
-   {
-    "key": "386fed836a7290fea834e8c31909091f107be2c82f8fce93cf4705552116ac6a",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 2000
-     },
-     {
-      "id": 2,
-      "capacity": 500
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     3,
-     0,
-     1
-    ]
-   },
-   {
-    "key": "14459149c1d0de1829bf282ceb07493d13a8e49f47029f4d7ddc02d11e292fea",
-    "k": 3,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 2000
-     },
-     {
-      "id": 2,
-      "capacity": 500
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     1,
-     2,
-     0
-    ]
-   }
-  ],
-  "k1": [
-   {
-    "key": "299831597a1e97bc9fffd8663ab30324151c8f1425e718a837c60ccd6a599d76",
-    "k": 1,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     1
-    ]
-   },
-   {
-    "key": "d3044005ffc012690238508d9810b44c43e4a47d5a01b304afc88b501044fd88",
-    "k": 1,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     3
-    ]
-   },
-   {
-    "key": "b536aa79985185551b5b7abe75f6bb35b5092b90e7c35dffe72a3daa386cfb9c",
-    "k": 1,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     2
-    ]
-   },
-   {
-    "key": "f0f1309b00cb596e9f23075d6e7200d31c0fa49c52c572bb1710dfc81ed0c2df",
-    "k": 1,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     2
-    ]
-   },
-   {
-    "key": "bc3871d6c7bda5bdb22a6fb2d48f526fe61de9eaaa7d1ecd7495f6c166641a7b",
-    "k": 1,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     1
-    ]
-   },
-   {
-    "key": "173e945678105e05670913d892dc3bdfbbf27b669c161c88e819f7d9b3f78be4",
-    "k": 1,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     0
-    ]
-   },
-   {
-    "key": "386fed836a7290fea834e8c31909091f107be2c82f8fce93cf4705552116ac6a",
-    "k": 1,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     3
-    ]
-   },
-   {
-    "key": "14459149c1d0de1829bf282ceb07493d13a8e49f47029f4d7ddc02d11e292fea",
-    "k": 1,
-    "nodes": [
-     {
-      "id": 0,
-      "capacity": 1000
-     },
-     {
-      "id": 1,
-      "capacity": 1000
-     },
-     {
-      "id": 2,
-      "capacity": 1000
-     },
-     {
-      "id": 3,
-      "capacity": 1000
-     }
-    ],
-    "expect": [
-     1
-    ]
-   }
-  ],
-  "membershipChange": {
-   "before": [
-    {
-     "id": 0,
-     "capacity": 1000
+    "membershipChange": {
+      "before": [
+        {
+          "id": 0,
+          "capacity": 1000
+        },
+        {
+          "id": 1,
+          "capacity": 1000
+        },
+        {
+          "id": 2,
+          "capacity": 1000
+        },
+        {
+          "id": 3,
+          "capacity": 1000
+        }
+      ],
+      "after": [
+        {
+          "id": 0,
+          "capacity": 1000
+        },
+        {
+          "id": 1,
+          "capacity": 1000
+        },
+        {
+          "id": 2,
+          "capacity": 1000
+        },
+        {
+          "id": 3,
+          "capacity": 1000
+        },
+        {
+          "id": 4,
+          "capacity": 1000
+        }
+      ],
+      "k": 3,
+      "sample": [
+        {
+          "key": "57ef90ae1aef9fe80b3a2bff6d3642ce3c27fd4255e0d1224fc7a7369667d4f7",
+          "before": [
+            0,
+            3,
+            1
+          ],
+          "after": [
+            0,
+            4,
+            3
+          ]
+        },
+        {
+          "key": "32a4ddf3bf7e01df0a66c6298293c0d6cf35b3c146796faba612cff00ee57216",
+          "before": [
+            1,
+            2,
+            0
+          ],
+          "after": [
+            1,
+            4,
+            2
+          ]
+        },
+        {
+          "key": "7e95d2b31adbc775909a2d94bb252baf42f8785b68fbc8c757552841432ca464",
+          "before": [
+            1,
+            2,
+            3
+          ],
+          "after": [
+            4,
+            1,
+            2
+          ]
+        },
+        {
+          "key": "71f0589c7b5c12b5ab1df46632f657959dd6a644c536b74f89c83abeb900bb2e",
+          "before": [
+            3,
+            0,
+            2
+          ],
+          "after": [
+            4,
+            3,
+            0
+          ]
+        },
+        {
+          "key": "3a93ffee055b29afbc739efd36136d83b611862a5d655273c1f5fb3d0d49bdac",
+          "before": [
+            3,
+            2,
+            1
+          ],
+          "after": [
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "key": "c9f92014afc5f66fa1a33f786dcf571f4ed29629cb6e6f836bee11d1c7fdf716",
+          "before": [
+            0,
+            1,
+            3
+          ],
+          "after": [
+            0,
+            4,
+            1
+          ]
+        },
+        {
+          "key": "30efcfeaf09be98c0b2e24f96212ec4152727d61a1daf9c2cfef1cbdfd34afc0",
+          "before": [
+            3,
+            0,
+            1
+          ],
+          "after": [
+            3,
+            0,
+            4
+          ]
+        },
+        {
+          "key": "c6f529e5bf23d7adbd5cc0cf14c29d0847b6c7d5d14444756122ea359ded90c0",
+          "before": [
+            1,
+            3,
+            0
+          ],
+          "after": [
+            1,
+            3,
+            0
+          ]
+        },
+        {
+          "key": "ad96e3b70bbaf263fdb3f0257490dd089b6cf551c5f538262067dafa2c59cb45",
+          "before": [
+            3,
+            1,
+            2
+          ],
+          "after": [
+            3,
+            1,
+            4
+          ]
+        },
+        {
+          "key": "e4458438e6d26363fa0de2f3f38431f4fb713c16bbd67cd0fab6078ef75f9eb0",
+          "before": [
+            1,
+            3,
+            0
+          ],
+          "after": [
+            4,
+            1,
+            3
+          ]
+        },
+        {
+          "key": "1434964ec88ea18ce98d5501bf41b512c01d2d34fcffe485dece66222fa04d64",
+          "before": [
+            1,
+            2,
+            3
+          ],
+          "after": [
+            1,
+            2,
+            4
+          ]
+        },
+        {
+          "key": "a51c2e997d80814bc5e10471a815bc2704ac5e3924e4ce568eb7243e2be66b14",
+          "before": [
+            0,
+            3,
+            2
+          ],
+          "after": [
+            4,
+            0,
+            3
+          ]
+        },
+        {
+          "key": "376e168c58b62b06667827919e1ff802246203ca51658854aba8b41ceb8896b0",
+          "before": [
+            1,
+            2,
+            3
+          ],
+          "after": [
+            4,
+            1,
+            2
+          ]
+        },
+        {
+          "key": "ca1c88a2fdce417ce2c52c825ac466b635040b97fabe48e6898dcf6b72195877",
+          "before": [
+            1,
+            0,
+            2
+          ],
+          "after": [
+            1,
+            0,
+            4
+          ]
+        },
+        {
+          "key": "e42fa8ab157be5602588aeff4d8ab1b868f8b52e7f1f9968d7af0336d0ba6a43",
+          "before": [
+            1,
+            2,
+            0
+          ],
+          "after": [
+            4,
+            1,
+            2
+          ]
+        },
+        {
+          "key": "afa4e184232963de912d5702f741d7bd10a3d674e87b1655201bad0f31aa866d",
+          "before": [
+            3,
+            0,
+            1
+          ],
+          "after": [
+            3,
+            0,
+            1
+          ]
+        },
+        {
+          "key": "c5ba5098f2b80b8560036d749697022f66fc341d13e37235d6d3a17391460011",
+          "before": [
+            2,
+            0,
+            3
+          ],
+          "after": [
+            2,
+            4,
+            0
+          ]
+        },
+        {
+          "key": "d69d45659764ecccf07dadeb452fd8081abbc788caf9f3cbc69171ad7639e73a",
+          "before": [
+            3,
+            1,
+            0
+          ],
+          "after": [
+            3,
+            1,
+            4
+          ]
+        },
+        {
+          "key": "9938d31041e7c77262d2f615e7a4fc285c2891a4f48e907285f411a7f35b4c06",
+          "before": [
+            1,
+            2,
+            0
+          ],
+          "after": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "key": "2cb24bd2b41a69db4b49da1dbda70cc0251e5a98a8ef10007513ba3707489ac6",
+          "before": [
+            1,
+            2,
+            3
+          ],
+          "after": [
+            1,
+            2,
+            4
+          ]
+        },
+        {
+          "key": "63c27e2f818e93bfaef45e8d21d2d76abc62c1f90afd42f6da70e2e1bcaba69a",
+          "before": [
+            0,
+            3,
+            2
+          ],
+          "after": [
+            0,
+            3,
+            2
+          ]
+        },
+        {
+          "key": "1fac81348f040353e243408573be1a5318348ba742d0e010a47516747317f5e4",
+          "before": [
+            3,
+            1,
+            2
+          ],
+          "after": [
+            3,
+            1,
+            4
+          ]
+        },
+        {
+          "key": "33b65bfe763df678f7069965ec4d0b7cb88459acba2bf5fcf150da4d5ac5bd58",
+          "before": [
+            0,
+            2,
+            3
+          ],
+          "after": [
+            0,
+            2,
+            3
+          ]
+        },
+        {
+          "key": "14487a920a87b4e1249aa879d6717195c45116d954d4f5600aae154fbcd969ad",
+          "before": [
+            1,
+            2,
+            3
+          ],
+          "after": [
+            1,
+            2,
+            4
+          ]
+        },
+        {
+          "key": "2287db742d4fc9a024d410ac8e4b248fbd3fb41149cc4d0f4a1fc742623ce94f",
+          "before": [
+            3,
+            0,
+            2
+          ],
+          "after": [
+            3,
+            0,
+            2
+          ]
+        },
+        {
+          "key": "8eae3ca879f7f9c96d0442c7d38696ec7630a75b29424946d31e4800ab875a1b",
+          "before": [
+            0,
+            2,
+            3
+          ],
+          "after": [
+            0,
+            4,
+            2
+          ]
+        },
+        {
+          "key": "53e8e4da04a80a69a4cce799cf0c2d19682c9257691e9ef91e002671c9fa5e69",
+          "before": [
+            2,
+            1,
+            0
+          ],
+          "after": [
+            2,
+            1,
+            4
+          ]
+        },
+        {
+          "key": "ef4c8d4e05636635fd1fc5177f60522551c6ee745c5b278e3034216e1424e6f2",
+          "before": [
+            0,
+            2,
+            1
+          ],
+          "after": [
+            0,
+            2,
+            4
+          ]
+        },
+        {
+          "key": "dfa5a84c1a441232992e7ac186c975881de259a894b1c3fff56d0af9dbebdf2b",
+          "before": [
+            1,
+            0,
+            3
+          ],
+          "after": [
+            1,
+            4,
+            0
+          ]
+        },
+        {
+          "key": "56e7914f18ae10242e098689945625ae4a6a3d1255a78d51ffba7a53f510732f",
+          "before": [
+            1,
+            0,
+            2
+          ],
+          "after": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "key": "73bed64a0e038703fbcecb5490fc245fba9a1c73b696252532c3afd3467947fb",
+          "before": [
+            2,
+            3,
+            0
+          ],
+          "after": [
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "key": "fdeceba127c1c3bf9f2edea98a298dbe9008741decda11a2ad79f1c88bc22382",
+          "before": [
+            3,
+            2,
+            1
+          ],
+          "after": [
+            3,
+            2,
+            1
+          ]
+        }
+      ]
     },
-    {
-     "id": 1,
-     "capacity": 1000
+    "setSpread": [
+      {
+        "key": "299831597a1e97bc9fffd8663ab30324151c8f1425e718a837c60ccd6a599d76",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000,
+            "set": 1
+          },
+          {
+            "id": 1,
+            "capacity": 1000,
+            "set": 1
+          },
+          {
+            "id": 2,
+            "capacity": 1000,
+            "set": 1
+          },
+          {
+            "id": 3,
+            "capacity": 1000,
+            "set": 2
+          },
+          {
+            "id": 4,
+            "capacity": 1000,
+            "set": 2
+          },
+          {
+            "id": 5,
+            "capacity": 1000,
+            "set": 2
+          }
+        ],
+        "expect": [
+          1,
+          5,
+          3
+        ]
+      },
+      {
+        "key": "d3044005ffc012690238508d9810b44c43e4a47d5a01b304afc88b501044fd8",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000,
+            "set": 1
+          },
+          {
+            "id": 1,
+            "capacity": 1000,
+            "set": 1
+          },
+          {
+            "id": 2,
+            "capacity": 1000,
+            "set": 1
+          },
+          {
+            "id": 3,
+            "capacity": 1000,
+            "set": 2
+          },
+          {
+            "id": 4,
+            "capacity": 1000,
+            "set": 2
+          },
+          {
+            "id": 5,
+            "capacity": 1000,
+            "set": 2
+          }
+        ],
+        "expect": [
+          3,
+          2,
+          5
+        ]
+      }
+    ],
+    "singleSetFallback": [
+      {
+        "key": "299831597a1e97bc9fffd8663ab30324151c8f1425e718a837c60ccd6a599d76",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000,
+            "set": 1
+          },
+          {
+            "id": 1,
+            "capacity": 1000,
+            "set": 1
+          },
+          {
+            "id": 2,
+            "capacity": 1000,
+            "set": 1
+          },
+          {
+            "id": 3,
+            "capacity": 1000,
+            "set": 1
+          }
+        ],
+        "expect": [
+          1,
+          3,
+          0
+        ]
+      },
+      {
+        "key": "d3044005ffc012690238508d9810b44c43e4a47d5a01b304afc88b501044fd8",
+        "k": 3,
+        "nodes": [
+          {
+            "id": 0,
+            "capacity": 1000,
+            "set": 1
+          },
+          {
+            "id": 1,
+            "capacity": 1000,
+            "set": 1
+          },
+          {
+            "id": 2,
+            "capacity": 1000,
+            "set": 1
+          },
+          {
+            "id": 3,
+            "capacity": 1000,
+            "set": 1
+          }
+        ],
+        "expect": [
+          3,
+          2,
+          0
+        ]
+      }
+    ]
+  },
+  "erasure": {
+    "gfPoly": "0x11d",
+    "matrix": "systematic: rows r<k are unit vectors e_r; rows r>=k (parity) are Vandermonde [x_r^0..x_r^{k-1}] with x_r=r",
+    "vector": {
+      "k": 4,
+      "p": 2,
+      "data": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          9,
+          10,
+          11,
+          12
+        ],
+        [
+          13,
+          14,
+          15,
+          16
+        ]
+      ],
+      "parity": [
+        [
+          226,
+          29,
+          72,
+          144
+        ],
+        [
+          7,
+          199,
+          135,
+          217
+        ]
+      ]
     },
-    {
-     "id": 2,
-     "capacity": 1000
+    "reconstructA": {
+      "with": [
+        0,
+        1,
+        4,
+        5
+      ],
+      "expect": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          9,
+          10,
+          11,
+          12
+        ],
+        [
+          13,
+          14,
+          15,
+          16
+        ]
+      ]
     },
-    {
-     "id": 3,
-     "capacity": 1000
+    "reconstructB": {
+      "with": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "expect": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          9,
+          10,
+          11,
+          12
+        ],
+        [
+          13,
+          14,
+          15,
+          16
+        ]
+      ]
+    },
+    "shardId": {
+      "objectId": "453365873aa245fb2e8a1a9506bf300ed0aa747a52de84326e2f99172f02ab1c",
+      "ids": [
+        {
+          "index": 0,
+          "id": "4438fd3b45164180d9021aa2ab840eee1a668b12b608ef6becf8cc8bc4438d7d"
+        },
+        {
+          "index": 1,
+          "id": "539626eba9024368573f0915af10b7a6b7e22b0efd85e4ff9b17dd1199247f5f"
+        },
+        {
+          "index": 2,
+          "id": "8e04f062a138ca14ce480561a0f1c5e91fb6b0f667a19e4f4b6e018e4c09d91c"
+        },
+        {
+          "index": 3,
+          "id": "439e83b8659272d57b0b99ca3d7e6d67cb31455dace3ecbf92b3aa4d984b21b1"
+        }
+      ]
     }
-   ],
-   "after": [
-    {
-     "id": 0,
-     "capacity": 1000
-    },
-    {
-     "id": 1,
-     "capacity": 1000
-    },
-    {
-     "id": 2,
-     "capacity": 1000
-    },
-    {
-     "id": 3,
-     "capacity": 1000
-    },
-    {
-     "id": 4,
-     "capacity": 1000
-    }
-   ],
-   "k": 3,
-   "sample": [
-    {
-     "key": "57ef90ae1aef9fe80b3a2bff6d3642ce3c27fd4255e0d1224fc7a7369667d4f7",
-     "before": [
-      0,
-      3,
-      1
-     ],
-     "after": [
-      0,
-      4,
-      3
-     ]
-    },
-    {
-     "key": "32a4ddf3bf7e01df0a66c6298293c0d6cf35b3c146796faba612cff00ee57216",
-     "before": [
-      1,
-      2,
-      0
-     ],
-     "after": [
-      1,
-      4,
-      2
-     ]
-    },
-    {
-     "key": "7e95d2b31adbc775909a2d94bb252baf42f8785b68fbc8c757552841432ca464",
-     "before": [
-      1,
-      2,
-      3
-     ],
-     "after": [
-      4,
-      1,
-      2
-     ]
-    },
-    {
-     "key": "71f0589c7b5c12b5ab1df46632f657959dd6a644c536b74f89c83abeb900bb2e",
-     "before": [
-      3,
-      0,
-      2
-     ],
-     "after": [
-      4,
-      3,
-      0
-     ]
-    },
-    {
-     "key": "3a93ffee055b29afbc739efd36136d83b611862a5d655273c1f5fb3d0d49bdac",
-     "before": [
-      3,
-      2,
-      1
-     ],
-     "after": [
-      3,
-      2,
-      1
-     ]
-    },
-    {
-     "key": "c9f92014afc5f66fa1a33f786dcf571f4ed29629cb6e6f836bee11d1c7fdf716",
-     "before": [
-      0,
-      1,
-      3
-     ],
-     "after": [
-      0,
-      4,
-      1
-     ]
-    },
-    {
-     "key": "30efcfeaf09be98c0b2e24f96212ec4152727d61a1daf9c2cfef1cbdfd34afc0",
-     "before": [
-      3,
-      0,
-      1
-     ],
-     "after": [
-      3,
-      0,
-      4
-     ]
-    },
-    {
-     "key": "c6f529e5bf23d7adbd5cc0cf14c29d0847b6c7d5d14444756122ea359ded90c0",
-     "before": [
-      1,
-      3,
-      0
-     ],
-     "after": [
-      1,
-      3,
-      0
-     ]
-    },
-    {
-     "key": "ad96e3b70bbaf263fdb3f0257490dd089b6cf551c5f538262067dafa2c59cb45",
-     "before": [
-      3,
-      1,
-      2
-     ],
-     "after": [
-      3,
-      1,
-      4
-     ]
-    },
-    {
-     "key": "e4458438e6d26363fa0de2f3f38431f4fb713c16bbd67cd0fab6078ef75f9eb0",
-     "before": [
-      1,
-      3,
-      0
-     ],
-     "after": [
-      4,
-      1,
-      3
-     ]
-    },
-    {
-     "key": "1434964ec88ea18ce98d5501bf41b512c01d2d34fcffe485dece66222fa04d64",
-     "before": [
-      1,
-      2,
-      3
-     ],
-     "after": [
-      1,
-      2,
-      4
-     ]
-    },
-    {
-     "key": "a51c2e997d80814bc5e10471a815bc2704ac5e3924e4ce568eb7243e2be66b14",
-     "before": [
-      0,
-      3,
-      2
-     ],
-     "after": [
-      4,
-      0,
-      3
-     ]
-    },
-    {
-     "key": "376e168c58b62b06667827919e1ff802246203ca51658854aba8b41ceb8896b0",
-     "before": [
-      1,
-      2,
-      3
-     ],
-     "after": [
-      4,
-      1,
-      2
-     ]
-    },
-    {
-     "key": "ca1c88a2fdce417ce2c52c825ac466b635040b97fabe48e6898dcf6b72195877",
-     "before": [
-      1,
-      0,
-      2
-     ],
-     "after": [
-      1,
-      0,
-      4
-     ]
-    },
-    {
-     "key": "e42fa8ab157be5602588aeff4d8ab1b868f8b52e7f1f9968d7af0336d0ba6a43",
-     "before": [
-      1,
-      2,
-      0
-     ],
-     "after": [
-      4,
-      1,
-      2
-     ]
-    },
-    {
-     "key": "afa4e184232963de912d5702f741d7bd10a3d674e87b1655201bad0f31aa866d",
-     "before": [
-      3,
-      0,
-      1
-     ],
-     "after": [
-      3,
-      0,
-      1
-     ]
-    },
-    {
-     "key": "c5ba5098f2b80b8560036d749697022f66fc341d13e37235d6d3a17391460011",
-     "before": [
-      2,
-      0,
-      3
-     ],
-     "after": [
-      2,
-      4,
-      0
-     ]
-    },
-    {
-     "key": "d69d45659764ecccf07dadeb452fd8081abbc788caf9f3cbc69171ad7639e73a",
-     "before": [
-      3,
-      1,
-      0
-     ],
-     "after": [
-      3,
-      1,
-      4
-     ]
-    },
-    {
-     "key": "9938d31041e7c77262d2f615e7a4fc285c2891a4f48e907285f411a7f35b4c06",
-     "before": [
-      1,
-      2,
-      0
-     ],
-     "after": [
-      1,
-      2,
-      0
-     ]
-    },
-    {
-     "key": "2cb24bd2b41a69db4b49da1dbda70cc0251e5a98a8ef10007513ba3707489ac6",
-     "before": [
-      1,
-      2,
-      3
-     ],
-     "after": [
-      1,
-      2,
-      4
-     ]
-    },
-    {
-     "key": "63c27e2f818e93bfaef45e8d21d2d76abc62c1f90afd42f6da70e2e1bcaba69a",
-     "before": [
-      0,
-      3,
-      2
-     ],
-     "after": [
-      0,
-      3,
-      2
-     ]
-    },
-    {
-     "key": "1fac81348f040353e243408573be1a5318348ba742d0e010a47516747317f5e4",
-     "before": [
-      3,
-      1,
-      2
-     ],
-     "after": [
-      3,
-      1,
-      4
-     ]
-    },
-    {
-     "key": "33b65bfe763df678f7069965ec4d0b7cb88459acba2bf5fcf150da4d5ac5bd58",
-     "before": [
-      0,
-      2,
-      3
-     ],
-     "after": [
-      0,
-      2,
-      3
-     ]
-    },
-    {
-     "key": "14487a920a87b4e1249aa879d6717195c45116d954d4f5600aae154fbcd969ad",
-     "before": [
-      1,
-      2,
-      3
-     ],
-     "after": [
-      1,
-      2,
-      4
-     ]
-    },
-    {
-     "key": "2287db742d4fc9a024d410ac8e4b248fbd3fb41149cc4d0f4a1fc742623ce94f",
-     "before": [
-      3,
-      0,
-      2
-     ],
-     "after": [
-      3,
-      0,
-      2
-     ]
-    },
-    {
-     "key": "8eae3ca879f7f9c96d0442c7d38696ec7630a75b29424946d31e4800ab875a1b",
-     "before": [
-      0,
-      2,
-      3
-     ],
-     "after": [
-      0,
-      4,
-      2
-     ]
-    },
-    {
-     "key": "53e8e4da04a80a69a4cce799cf0c2d19682c9257691e9ef91e002671c9fa5e69",
-     "before": [
-      2,
-      1,
-      0
-     ],
-     "after": [
-      2,
-      1,
-      4
-     ]
-    },
-    {
-     "key": "ef4c8d4e05636635fd1fc5177f60522551c6ee745c5b278e3034216e1424e6f2",
-     "before": [
-      0,
-      2,
-      1
-     ],
-     "after": [
-      0,
-      2,
-      4
-     ]
-    },
-    {
-     "key": "dfa5a84c1a441232992e7ac186c975881de259a894b1c3fff56d0af9dbebdf2b",
-     "before": [
-      1,
-      0,
-      3
-     ],
-     "after": [
-      1,
-      4,
-      0
-     ]
-    },
-    {
-     "key": "56e7914f18ae10242e098689945625ae4a6a3d1255a78d51ffba7a53f510732f",
-     "before": [
-      1,
-      0,
-      2
-     ],
-     "after": [
-      1,
-      0,
-      2
-     ]
-    },
-    {
-     "key": "73bed64a0e038703fbcecb5490fc245fba9a1c73b696252532c3afd3467947fb",
-     "before": [
-      2,
-      3,
-      0
-     ],
-     "after": [
-      2,
-      3,
-      0
-     ]
-    },
-    {
-     "key": "fdeceba127c1c3bf9f2edea98a298dbe9008741decda11a2ad79f1c88bc22382",
-     "before": [
-      3,
-      2,
-      1
-     ],
-     "after": [
-      3,
-      2,
-      1
-     ]
-    }
-   ]
   }
- },
- "erasure": {
-  "gfPoly": "0x11d",
-  "matrix": "systematic: rows r<k are unit vectors e_r; rows r>=k (parity) are Vandermonde [x_r^0..x_r^{k-1}] with x_r=r",
-  "vector": {
-   "k": 4,
-   "p": 2,
-   "data": [
-    [
-     1,
-     2,
-     3,
-     4
-    ],
-    [
-     5,
-     6,
-     7,
-     8
-    ],
-    [
-     9,
-     10,
-     11,
-     12
-    ],
-    [
-     13,
-     14,
-     15,
-     16
-    ]
-   ],
-   "parity": [
-    [
-     226,
-     29,
-     72,
-     144
-    ],
-    [
-     7,
-     199,
-     135,
-     217
-    ]
-   ]
-  },
-  "reconstructA": {
-   "with": [
-    0,
-    1,
-    4,
-    5
-   ],
-   "expect": [
-    [
-     1,
-     2,
-     3,
-     4
-    ],
-    [
-     5,
-     6,
-     7,
-     8
-    ],
-    [
-     9,
-     10,
-     11,
-     12
-    ],
-    [
-     13,
-     14,
-     15,
-     16
-    ]
-   ]
-  },
-  "reconstructB": {
-   "with": [
-    1,
-    2,
-    3,
-    5
-   ],
-   "expect": [
-    [
-     1,
-     2,
-     3,
-     4
-    ],
-    [
-     5,
-     6,
-     7,
-     8
-    ],
-    [
-     9,
-     10,
-     11,
-     12
-    ],
-    [
-     13,
-     14,
-     15,
-     16
-    ]
-   ]
-  },
-  "shardId": {
-   "objectId": "453365873aa245fb2e8a1a9506bf300ed0aa747a52de84326e2f99172f02ab1c",
-   "ids": [
-    {
-     "index": 0,
-     "id": "4438fd3b45164180d9021aa2ab840eee1a668b12b608ef6becf8cc8bc4438d7d"
-    },
-    {
-     "index": 1,
-     "id": "539626eba9024368573f0915af10b7a6b7e22b0efd85e4ff9b17dd1199247f5f"
-    },
-    {
-     "index": 2,
-     "id": "8e04f062a138ca14ce480561a0f1c5e91fb6b0f667a19e4f4b6e018e4c09d91c"
-    },
-    {
-     "index": 3,
-     "id": "439e83b8659272d57b0b99ca3d7e6d67cb31455dace3ecbf92b3aa4d984b21b1"
-    }
-   ]
-  }
- }
 }

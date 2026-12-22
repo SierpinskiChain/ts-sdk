@@ -61,6 +61,8 @@ const VECTORS = JSON.parse(loadVectors()) as {
     uniform4: PlacementVector[];
     weighted: PlacementVector[];
     k1: PlacementVector[];
+    setSpread: PlacementVector[];
+    singleSetFallback: PlacementVector[];
     membershipChange: {
       before: { id: number; capacity: number }[];
       after: { id: number; capacity: number }[];
@@ -79,7 +81,7 @@ const VECTORS = JSON.parse(loadVectors()) as {
 interface PlacementVector {
   key: string;
   k: number;
-  nodes: { id: number; capacity: number }[];
+  nodes: { id: number; capacity: number; set?: number }[];
   expect: number[];
 }
 
@@ -102,7 +104,7 @@ function rpcErr(code: number, message: string): Response {
 // ── Placement ────────────────────────────────────────────────────────────────
 
 describe("placementFor (shared vectors)", () => {
-  for (const group of ["uniform4", "weighted", "k1"] as const) {
+  for (const group of ["uniform4", "weighted", "k1", "setSpread", "singleSetFallback"] as const) {
     test(`${group}: ${VECTORS.placement[group].length} vectors match`, () => {
       for (const v of VECTORS.placement[group]) {
         expect(placementFor(v.key, v.nodes, v.k)).toEqual(v.expect);
