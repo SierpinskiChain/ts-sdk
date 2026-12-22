@@ -1,6 +1,6 @@
 {
   "name": "@sierpinskichain/sdk",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "description": "TypeScript SDK for the Sierpinski network \u2014 typed RPC client and React hooks",
   "type": "module",
   "main": "./dist/cjs/index.js",
@@ -81,6 +81,11 @@
       "types": "./dist/types/site.d.ts",
       "import": "./dist/esm/site.js",
       "require": "./dist/cjs/site.js"
+    },
+    "./storage-v2": {
+      "types": "./dist/types/storage-v2/index.d.ts",
+      "import": "./dist/esm/storage-v2/index.js",
+      "require": "./dist/cjs/storage-v2/index.js"
     }
   },
   "files": [

@@ -2,6 +2,29 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
+## 1.16.0 - 2026-12-22
+
+### Added — Storage v2 (`@sierpinskichain/sdk/storage-v2`)
+
+New subpath export with the Storage v2 client and its pure helpers, matching
+`sdk/dart` and the node's `storage*` v2 RPCs (`docs/storage-v2-proposal.md`):
+
+- `StorageV2` — `put`, `get`, `head`, `delete`, `quota`, `providers`. `put`
+  content-addresses with BLAKE3, seals `client-key` objects client-side, and
+  erasure-codes large objects (`k=8, p=3`, degraded to the active provider
+  count on small clusters). `get` verifies `blake3(bytes) === id` before
+  returning or decrypting.
+- `StorageV2Error` — typed codes (`NotFound`, `Unavailable`, `QuotaExceeded`,
+  `IntegrityFailed`, `AuthRequired`, `RpcError`, `BadRequest`) mapped from wire
+  errors.
+- `placementFor`, `shardId`, `objectId`, `defaultK` — the weighted rendezvous
+  (HRW) placement function and shard/content ids, verified against the shared
+  `zig/src/core/storage_v2_vectors.json` test vectors.
+- `gfMul`, `gfInv`, `xpow`, `encodeShards`, `decodeShards`, `encodeObject`,
+  `decodeObject` — Reed–Solomon over GF(256) (poly `0x11d`).
+- `deriveObjectKey`, `encryptObject`, `decryptObject` — HKDF-SHA256 + AES-256-GCM
+  client-key sealing (`version ‖ salt ‖ iv ‖ sealed ‖ tag`).
+
 ## 1.15.0 - 2026-12-20
 
 ### Added
