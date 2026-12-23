@@ -2,6 +2,24 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
+## 1.19.0 - 2026-12-22
+
+### Added — per-network site host suffix
+
+- `SITE_HOST_SUFFIX_MAINNET` (`spcapp.net`), `SITE_HOST_SUFFIX_TESTNET`
+  (`spcapp.dev`) and `siteHostSuffixForChain(chainId)` — mirrors
+  `SiteEngine.hostSuffixForChain` on the node: the test network (chain id 2)
+  uses `spcapp.dev`, mainnet/others `spcapp.net`.
+
+## 1.18.0 - 2026-12-22
+
+### Added — storage delegate helpers
+
+- `STORAGE_DELEGATE_SCOPE` (`"storage"`), `storageDelegateCallMessage`,
+  `storageDelegateArgsPut`, `storageDelegateArgsDelete`,
+  `storageShardsDigestHex` — mirror the node's `state_op_proof` so a delegate
+  key signs `storagePut` / `storageDelete` (delegate session, §5.9).
+
 ## 1.17.0 - 2026-12-22
 
 ### Added — `StorageV2.pin` / `unpin`

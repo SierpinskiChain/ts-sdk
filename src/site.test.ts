@@ -18,6 +18,9 @@ import {
   siteAddress,
   siteAddressFromPrincipal,
   siteHost,
+  SITE_HOST_SUFFIX_MAINNET,
+  SITE_HOST_SUFFIX_TESTNET,
+  siteHostSuffixForChain,
   sitePathFor,
   uploadBlobs,
   uploadSite,
@@ -71,6 +74,15 @@ describe("site helpers", () => {
 
   test("siteHost builds the spcapp.net URL", () => {
     expect(siteHost("myapp")).toBe("https://myapp.spcapp.net");
+  });
+
+  test("siteHostSuffixForChain: testnet (2) uses spcapp.dev, mainnet (1) spcapp.net", () => {
+    expect(siteHostSuffixForChain(2)).toBe(SITE_HOST_SUFFIX_TESTNET);
+    expect(siteHostSuffixForChain(2n)).toBe("spcapp.dev");
+    expect(siteHostSuffixForChain(1)).toBe(SITE_HOST_SUFFIX_MAINNET);
+    expect(siteHostSuffixForChain(1n)).toBe("spcapp.net");
+    expect(siteHostSuffixForChain(3)).toBe("spcapp.net");
+    expect(siteHost("myapp", siteHostSuffixForChain(2))).toBe("https://myapp.spcapp.dev");
   });
 
   test("siteAddressFromPrincipal matches the node KAT (owner 7, myapp)", () => {

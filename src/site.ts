@@ -729,8 +729,22 @@ export function domainTxtRecord(domain: string, challengeHex: string): DomainTxt
   return { name: `_fractal.${domain}`, type: "TXT", value: `fractal-verify=${challengeHex.toLowerCase()}` };
 }
 
+/** The site host suffix on the public chain (mainnet): `spcapp.net`. */
+export const SITE_HOST_SUFFIX_MAINNET = "spcapp.net";
+/** The site host suffix on the public test network (chain id 2): `spcapp.dev`. */
+export const SITE_HOST_SUFFIX_TESTNET = "spcapp.dev";
+
+/**
+ * The site host suffix for a chain id — mirrors `SiteEngine.hostSuffixForChain`
+ * on the node: the test network (chain id 2) uses `spcapp.dev`, everything else
+ * (mainnet = 1, devnet, permissioned) uses `spcapp.net`.
+ */
+export function siteHostSuffixForChain(chainId: number | bigint): string {
+  return Number(chainId) === 2 ? SITE_HOST_SUFFIX_TESTNET : SITE_HOST_SUFFIX_MAINNET;
+}
+
 /** Default public hostname for a site name. */
-export function siteHost(name: string, suffix = "spcapp.net"): string {
+export function siteHost(name: string, suffix = SITE_HOST_SUFFIX_MAINNET): string {
   return `https://${name}.${suffix}`;
 }
 
