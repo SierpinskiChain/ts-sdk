@@ -2,6 +2,16 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
+## 1.20.0 - 2026-12-24
+
+### Added — `getPeers()` (live peer table)
+
+- `SierpinskiClient.getPeers(): Promise<PeerInfo[]>` — the node's live peer
+  table: `{ id, host, port, status, connected, tip }`. A peer appears when it is
+  configured/connected and flips to `status: "disconnected"` when it goes away,
+  so services can build their node list from it instead of hardcoding endpoints.
+- `PeerInfo` exported from the package root.
+
 ## 1.19.0 - 2026-12-22
 
 ### Added — per-network site host suffix
