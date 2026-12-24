@@ -2,7 +2,7 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
-## Unreleased
+## 1.21.0 - 2026-12-24
 
 ### Added — per-site replica override on upload
 
