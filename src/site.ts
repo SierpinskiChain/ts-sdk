@@ -422,6 +422,10 @@ export interface UploadOptions {
   fetch?: typeof fetch;
   /** Skip blobs that already exist on the gateway (HEAD check). Default true. */
   skipExisting?: boolean;
+  /** Ask the storage network for a wider holder set than the K=3 default
+   *  (`?replicas=N` on the PUT). Pin a site to every provider so any node can
+   *  serve it locally. Omit for the default. */
+  replicas?: number;
   /** Called after each uploaded blob. */
   onProgress?: (done: number, total: number, hash: string) => void;
 }
@@ -445,6 +449,8 @@ export async function uploadSite(
   const doFetch = opts.fetch ?? globalThis.fetch;
   const headers = (): Record<string, string> =>
     opts.writeToken ? { authorization: `Bearer ${opts.writeToken}` } : {};
+  const putUrl = (hash: string): string =>
+    opts.replicas && opts.replicas > 0 ? `${base}/blob/${hash}?replicas=${Math.floor(opts.replicas)}` : `${base}/blob/${hash}`;
 
   const all: Array<[string, Uint8Array]> = [...site.blobs.entries()].map(([h, b]) => [h, b.bytes]);
   all.push([site.manifestHash, site.manifestBytes]);
@@ -464,7 +470,7 @@ export async function uploadSite(
         continue;
       }
     }
-    const res = await doFetch(`${base}/blob/${hash}`, {
+    const res = await doFetch(putUrl(hash), {
       method: "PUT",
       headers: { ...headers(), "content-type": "application/octet-stream" },
       body: data as unknown as BodyInit,
@@ -513,11 +519,16 @@ export async function uploadBlobs(
         continue;
       }
     }
-    const res = await doFetch(`${base}/blob/${hash}`, {
-      method: "PUT",
-      headers: { ...headers(), "content-type": "application/octet-stream" },
-      body: blob.bytes as unknown as BodyInit,
-    });
+    const res = await doFetch(
+      opts.replicas && opts.replicas > 0
+        ? `${base}/blob/${hash}?replicas=${Math.floor(opts.replicas)}`
+        : `${base}/blob/${hash}`,
+      {
+        method: "PUT",
+        headers: { ...headers(), "content-type": "application/octet-stream" },
+        body: blob.bytes as unknown as BodyInit,
+      },
+    );
     if (!res.ok) {
       const text = await res.text().catch(() => "");
       throw new Error(`gateway PUT /blob/${hash} failed: HTTP ${res.status} ${text}`.trim());

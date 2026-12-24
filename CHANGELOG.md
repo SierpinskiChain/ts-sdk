@@ -2,6 +2,16 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
+## 1.21.0 - 2026-12-24
+
+### Added — per-site replica override on upload
+
+- `UploadOptions.replicas` (on `uploadSite` / `uploadBlobs`): append
+  `?replicas=N` to each `PUT /blob/:hash`, asking the storage network for a
+  wider holder set than the K=3 default. `--replicas 13` pins a site to every
+  provider so any node can serve it locally. Omit for the default (no query
+  string is sent).
+
 ## 1.20.0 - 2026-12-24
 
 ### Added — `getPeers()` (live peer table)

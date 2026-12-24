@@ -237,7 +237,8 @@ describe("upload", () => {
       const method = init?.method ?? "GET";
       const headers = new Headers(init?.headers);
       calls.push({ method, url, auth: headers.get("authorization") ?? undefined });
-      const m = url.match(/\/(blob|manifest)\/([0-9a-f]+)$/);
+      const path = new URL(url).pathname;
+      const m = path.match(/\/(blob|manifest)\/([0-9a-f]+)$/);
       if (!m) return new Response("not found", { status: 404 });
       const hash = m[2];
       if (method === "HEAD") return new Response(null, { status: blobs.has(hash) ? 200 : 404 });
@@ -270,6 +271,19 @@ describe("upload", () => {
     const second = await uploadSite(site, "https://gw.test", { fetch: gw.doFetch });
     expect(second.uploaded).toBe(0);
     expect(second.skipped).toBe(3);
+  });
+
+  test("uploadSite forwards a replica override as ?replicas=N", async () => {
+    const site = buildManifest(new Map([["index.html", enc("<html>")]]));
+    const gw = makeGateway();
+    await uploadSite(site, "https://gw.test", { fetch: gw.doFetch, replicas: 13 });
+    const puts = gw.calls.filter((c) => c.method === "PUT");
+    expect(puts.length).toBe(2);
+    expect(puts.every((c) => c.url.endsWith("?replicas=13"))).toBe(true);
+    // No override → a plain URL.
+    const gw2 = makeGateway();
+    await uploadSite(site, "https://gw.test", { fetch: gw2.doFetch });
+    expect(gw2.calls.filter((c) => c.method === "PUT").every((c) => !c.url.includes("replicas"))).toBe(true);
   });
 
   test("uploadSite sends the write token and encodes the manifest bytes", async () => {
