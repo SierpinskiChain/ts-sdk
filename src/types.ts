@@ -50,6 +50,21 @@ export interface NodeInfo {
   synced: boolean;
 }
 
+/** One row of `getPeers` — the node's live peer table. */
+export interface PeerInfo {
+  /** Peer node id (0..255). */
+  id: number;
+  /** Configured host of the peer (empty if unknown). */
+  host: string;
+  /** P2P port the peer listens on. */
+  port: number;
+  /** `"connected"` while the outbound link is up, else `"disconnected"`. */
+  status: "connected" | "disconnected";
+  connected: boolean;
+  /** Last advertised next-height tip from the peer (0 = none yet). */
+  tip: number;
+}
+
 export interface Block {
   height: number;
   hash: string;

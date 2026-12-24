@@ -157,6 +157,29 @@ describe("SierpinskiClient", () => {
     expect(body.params.caller_principal).toBe(0);
   });
 
+  // ── getPeers ────────────────────────────────────────────────────────────
+
+  test("getPeers returns the live peer table", async () => {
+    fetchMock.mockResolvedValueOnce(
+      rpcOk([
+        { id: 1, host: "134.209.97.229", port: 40508, status: "connected", connected: true, tip: 100 },
+        { id: 9, host: "157.245.59.178", port: 40540, status: "disconnected", connected: false, tip: 0 },
+      ]),
+    );
+    const peers = await client.getPeers();
+    expect(peers).toHaveLength(2);
+    expect(peers[0]!.id).toBe(1);
+    expect(peers[0]!.host).toBe("134.209.97.229");
+    expect(peers[0]!.status).toBe("connected");
+    expect(peers[0]!.tip).toBe(100);
+    expect(peers[1]!.connected).toBe(false);
+    const body = JSON.parse(
+      (fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string,
+    ) as { method: string; params: { caller_principal: number } };
+    expect(body.method).toBe("getPeers");
+    expect(body.params.caller_principal).toBe(0);
+  });
+
   // ── getBlock ────────────────────────────────────────────────────────────
 
   test("getBlock sends height param", async () => {

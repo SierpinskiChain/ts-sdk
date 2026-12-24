@@ -93,6 +93,7 @@ export { AiClient } from "./ai.js";
 export type {
   SierpinskiClientConfig,
   NodeInfo,
+  PeerInfo,
   Block,
   Transaction,
   BalanceResult,

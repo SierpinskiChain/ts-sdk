@@ -22,6 +22,7 @@ import type {
   RpcBatchRequest,
   RpcBatchResult,
   NodeInfo,
+  PeerInfo,
   Block,
   Transaction,
   BalanceResult,
@@ -222,6 +223,17 @@ export class SierpinskiClient {
   /** Fetch node metadata (version, height, peers, sync status). */
   getNodeInfo(): Promise<NodeInfo> {
     return this.#rpc<NodeInfo>("getNodeInfo", { caller_principal: 0 });
+  }
+
+  /**
+   * Fetch the node's live peer table: id, host, port, connected status and the
+   * peer's last advertised tip. Entries appear when a peer is configured or
+   * connects and flip to `status: "disconnected"` when it goes away — services
+   * (explorer, gateways, monitoring) can build their node list from it instead
+   * of hardcoding endpoints.
+   */
+  getPeers(): Promise<PeerInfo[]> {
+    return this.#rpc<PeerInfo[]>("getPeers", { caller_principal: 0 });
   }
 
   /** Fetch block by height. */
