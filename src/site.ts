@@ -428,6 +428,14 @@ export interface UploadOptions {
   replicas?: number;
   /** Called after each uploaded blob. */
   onProgress?: (done: number, total: number, hash: string) => void;
+  /**
+   * C4: after upload, probe each blob with `GET /blob/:hash` and confirm the
+   * bytes are actually readable. A blob can be "present" by metadata (HEAD 200)
+   * while its storage-v2 shards are gone — the bisco.cc outage. When the probe
+   * fails the blob is re-uploaded once; if it still fails the upload throws.
+   * Default: false (opt-in, adds one GET per blob).
+   */
+  verifyReadable?: boolean;
 }
 
 export interface UploadStats {
@@ -460,10 +468,24 @@ export async function uploadSite(
   let bytes = 0;
   let done = 0;
 
+  const probe = async (hash: string, data: Uint8Array): Promise<boolean> => {
+    if (!opts.verifyReadable) return true;
+    try {
+      const r = await doFetch(`${base}/blob/${hash}`, { method: "GET" });
+      if (!r.ok) return false;
+      const got = new Uint8Array(await r.arrayBuffer());
+      if (got.byteLength !== data.byteLength) return false;
+      for (let i = 0; i < data.byteLength; i += 1) if (got[i] !== data[i]) return false;
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   for (const [hash, data] of all) {
     if (opts.skipExisting !== false) {
       const head = await doFetch(`${base}/blob/${hash}`, { method: "HEAD" });
-      if (head.ok) {
+      if (head.ok && (await probe(hash, data))) {
         skipped++;
         done++;
         opts.onProgress?.(done, all.length, hash);
@@ -481,6 +503,11 @@ export async function uploadSite(
     }
     uploaded++;
     bytes += data.byteLength;
+    if (!(await probe(hash, data))) {
+      throw new Error(
+        `blob ${hash} uploaded but not readable back (storage shards missing?) — re-run deploy with --force to re-place it`,
+      );
+    }
     done++;
     opts.onProgress?.(done, all.length, hash);
   }
