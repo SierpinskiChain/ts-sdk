@@ -5,7 +5,7 @@
 import { SierpinskiClient } from "@sierpinskichain/sdk";
 import { HdWallet } from "@sierpinskichain/sdk/wallet";
 
-const RPC_URL = "https://rpc1.testnet.sierpinskichain.com";
+const RPC_URL = "https://rpc.testnet.sierpinskichain.com";
 
 async function main() {
   const args = process.argv.slice(2);

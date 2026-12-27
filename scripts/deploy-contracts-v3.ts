@@ -144,7 +144,7 @@ function parseArgs(argv: string[]) {
   }
   if (!(out.app in APPS)) throw new Error(`--app must be mymesra or banking`);
   out.token ||= process.env.SIERPINSKI_AUTH_TOKEN ?? process.env.SPC_RPC_TOKEN ?? "";
-  out.node ||= process.env.SIERPINSKI_NODE_URL ?? "https://rpc1.testnet.sierpinskichain.com/rpc";
+  out.node ||= process.env.SIERPINSKI_NODE_URL ?? "https://rpc.testnet.sierpinskichain.com/rpc";
   return out;
 }
 
