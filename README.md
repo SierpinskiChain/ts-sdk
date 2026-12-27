@@ -14,7 +14,7 @@ npm install @sierpinskichain/sdk
 import { SierpinskiClient } from "@sierpinskichain/sdk";
 
 const client = new SierpinskiClient({
-  nodeUrl: "https://wallet.testnet.sierpinskichain.com",
+  nodeUrl: "https://rpc.testnet.sierpinskichain.com",
   authToken: process.env.SIERPINSKI_RPC_TOKEN,
 });
 
@@ -51,7 +51,7 @@ import { SiteClient, manifestFromDir, uploadSite } from "@sierpinskichain/sdk/si
 import { SierpinskiClient } from "@sierpinskichain/sdk";
 import { SiteClient, manifestFromDir, uploadSite } from "@sierpinskichain/sdk/site";
 
-const sdk = new SierpinskiClient({ nodeUrl: "https://rpc1.testnet.sierpinskichain.com/rpc" });
+const sdk = new SierpinskiClient({ nodeUrl: "https://rpc.testnet.sierpinskichain.com" });
 const sites = new SiteClient(sdk, { address: "<owner .sp address>" });
 
 // build the manifest + upload the blobs to the gateway

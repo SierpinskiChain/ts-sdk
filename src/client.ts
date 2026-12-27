@@ -56,6 +56,19 @@ import type {
   MultisigActionResult,
 } from "./types.js";
 
+/**
+ * Normalize an RPC node URL to the base form the client appends `/rpc` to.
+ *
+ * Callers historically passed either the host (`https://rpc.testnet…`) or the
+ * endpoint (`https://rpc.testnet…/rpc`). The client posts to `${nodeUrl}/rpc`,
+ * so a trailing `/rpc` (from an old config or env var) would become
+ * `/rpc/rpc` (404). Strip both a trailing slash and a trailing `/rpc`.
+ */
+export function normalizeNodeUrl(url: string): string {
+  return url.trim().replace(/\/+$/, "").replace(/\/rpc$/i, "");
+}
+
+
 export class RpcResponseError extends Error {
   readonly code: number;
   readonly data?: unknown;
@@ -105,9 +118,9 @@ export class SierpinskiClient {
   #escrowHandlers = new Set<{ filter: EscrowEventFilter; handler: EventHandler<EscrowEvent> }>();
 
   constructor(config: SierpinskiClientConfig) {
-    const nodeUrl = config.nodeUrl.replace(/\/$/, "");
+    const nodeUrl = normalizeNodeUrl(config.nodeUrl);
     const fallbackNodeUrls = (config.fallbackNodeUrls ?? [])
-      .map((url) => url.replace(/\/$/, ""))
+      .map((url) => normalizeNodeUrl(url))
       .filter((url) => url.length > 0 && url !== nodeUrl);
 
     this.#cfg = {

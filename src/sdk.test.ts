@@ -4,6 +4,7 @@ import {
   RpcHttpError,
   RpcNetworkError,
   RpcResponseError,
+  normalizeNodeUrl,
 } from "./client.js";
 import type { NodeInfo, Block, Transaction } from "./types.js";
 import { HdWallet } from "./wallet.js";
@@ -130,6 +131,22 @@ describe("SierpinskiClient", () => {
     expect(
       () => new SierpinskiClient({ nodeUrl: "http://localhost:40410/" }),
     ).not.toThrow();
+  });
+
+  test("trailing /rpc is stripped from nodeUrl (no /rpc/rpc)", async () => {
+    const c = new SierpinskiClient({ nodeUrl: "http://localhost:40410/rpc" });
+    fetchMock.mockResolvedValueOnce(rpcOk(NODE_INFO));
+    await c.getNodeInfo();
+    const [url] = fetchMock.mock.calls[0] as [string];
+    expect(url).toBe("http://localhost:40410/rpc");
+    c.disconnect();
+  });
+
+  test("normalizeNodeUrl strips trailing slash and /rpc", () => {
+    expect(normalizeNodeUrl("https://h/x/")).toBe("https://h/x");
+    expect(normalizeNodeUrl("https://h/x/rpc")).toBe("https://h/x");
+    expect(normalizeNodeUrl("https://h/x/rpc/")).toBe("https://h/x");
+    expect(normalizeNodeUrl("https://h/x")).toBe("https://h/x");
   });
 
   // ── getNodeInfo ─────────────────────────────────────────────────────────

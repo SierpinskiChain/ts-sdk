@@ -1,4 +1,4 @@
-import { SierpinskiClient } from "./client.js";
+import { normalizeNodeUrl, SierpinskiClient } from "./client.js";
 import { contractCodeHash, wasmToBase64 } from "./contract-code.js";
 import type {
   CallParams,
@@ -68,7 +68,7 @@ export class ContractClient {
   constructor(config: ContractClientConfig) {
     this.#sdk = new SierpinskiClient(config);
     this.#cfg = {
-      wsUrl: config.wsUrl ?? config.nodeUrl.replace(/^http/, "ws") + "/ws",
+      wsUrl: config.wsUrl ?? normalizeNodeUrl(config.nodeUrl).replace(/^http/, "ws") + "/ws",
       contractEventTopic: config.contractEventTopic ?? "contract_events",
     };
   }

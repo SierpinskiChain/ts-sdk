@@ -111,7 +111,11 @@ export interface SignedTx {
 // ── Client config ─────────────────────────────────────────────────────────────
 
 export interface SierpinskiClientConfig {
-  /** Node RPC URL, e.g. "http://localhost:40410" */
+  /**
+   * Node RPC base URL (no `/rpc` suffix — the client appends it), e.g.
+   * "https://rpc.testnet.sierpinskichain.com" or "http://localhost:40410".
+   * A trailing `/rpc` is stripped for backwards compatibility.
+   */
   nodeUrl: string;
   /** Optional fallback RPC URLs tried after primary for retryable failures */
   fallbackNodeUrls?: string[];

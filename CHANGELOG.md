@@ -2,6 +2,19 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
+## 1.22.0 - 2026-12-27
+
+### Fixed — RPC URL normalization
+
+- `normalizeNodeUrl(url)` (exported): strips a trailing `/` and a trailing
+  `/rpc`, so passing an old-style endpoint (`https://host/rpc`) no longer
+  produces `…/rpc/rpc` (404). The client appends `/rpc` itself.
+- `SierpinskiClient` and `ContractClient` now normalise `nodeUrl` (and
+  `fallbackNodeUrls`) for both the HTTP RPC path and the derived `/ws` URL.
+- Docs: examples now point at the single public front
+  `https://rpc.testnet.sierpinskichain.com` (base URL, no `/rpc`); the retired
+  `rpc1.testnet` and `wallet.testnet` hosts are gone.
+
 ## 1.21.0 - 2026-12-24
 
 ### Added — per-site replica override on upload
