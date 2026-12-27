@@ -2,7 +2,7 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
-## 1.22.0 - 2026-12-27
+## Unreleased
 
 ### Fixed — RPC URL normalization
 
