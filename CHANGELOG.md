@@ -2,6 +2,19 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
+## 1.23.0 - 2026-12-30
+
+### Added — `PeerInfo.healthy` and `PeerInfo.active`
+
+- `PeerInfo` (from `getPeers()`) gained `healthy?: boolean` and
+  `active?: boolean`. `connected` is only this node's own P2P socket — a root
+  node dials its triangle and holds no socket to the leaf set — so `healthy` is
+  the node's "is this node alive" answer (connected, or an active roster member
+  participating in the committed consensus), and `active` marks a member of the
+  active roster (seat holder/owner, or a staked leaf set). Both are optional:
+  nodes that predate the fields omit them, so consumers should fall back to
+  `connected`.
+
 ## 1.22.0 - 2026-12-27
 
 ### Fixed — RPC URL normalization
