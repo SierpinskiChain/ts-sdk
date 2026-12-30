@@ -60,7 +60,17 @@ export interface PeerInfo {
   port: number;
   /** `"connected"` while the outbound link is up, else `"disconnected"`. */
   status: "connected" | "disconnected";
+  /** The node's own socket to the peer is up. */
   connected: boolean;
+  /**
+   * The peer is alive: connected, or an active roster member participating in
+   * the committed consensus. A root node holds no socket to the leaf set, so
+   * `connected` alone marked healthy leaf nodes offline. Absent on older nodes
+   * — fall back to `connected`.
+   */
+  healthy?: boolean;
+  /** Member of the active roster (seat holder/owner, or a staked leaf set). */
+  active?: boolean;
   /** Last advertised next-height tip from the peer (0 = none yet). */
   tip: number;
 }
