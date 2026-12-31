@@ -2,7 +2,7 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
-## 1.24.0 - 2026-12-31
+## 1.25.0 - 2026-12-31
 
 ### Added — native dApp requests to TriWallet (deep link / App Link)
 
