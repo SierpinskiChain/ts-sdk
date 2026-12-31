@@ -2,6 +2,32 @@
 
 All notable changes to `@sierpinskichain/sdk` are documented in this file.
 
+## 1.24.0 - 2026-12-31
+
+### Added — native dApp requests to TriWallet (deep link / App Link)
+
+A native app (Flutter / React Native) has no origin and no `postMessage`. It
+now declares `origin: "native:<app>"` + a `native_app` marker, and TriWallet
+answers over a deep link (`bisco://wallet-return?spc_response=…`). New in
+`@sierpinskichain/sdk/triwallet`:
+
+- `isNativeOrigin`, `schemeOf`, `isCustomSchemeUri` — the same rules
+  TriWallet applies (a custom-scheme `redirect_uri` is accepted only with a
+  matching `native_app` marker).
+- `nativeRequestFields(opts)` / `buildNativeRequestUrl(walletUrl, method,
+  params, redirectUri, opts)` — build the `origin: "native:<app>"` request
+  with `native_app: { scheme, name?, rendezvous? }` and optional `spc_state`.
+  Throws on a malformed scheme, a non-custom `redirect_uri`, or a scheme
+  mismatch.
+- `parseNativeResponse(spcResponse)` / `parseNativeCallbackUrl(url)` — read the
+  `spc_response` a deep link carries back.
+- `createGrantState(rendezvous)` / `fetchGrantState(rendezvous, state)` — the
+  delegated-grant rendezvous. **The dApp hosts it**: `POST <rendezvous>` →
+  `{state}`, pass that id as `spc_state` in the request; TriWallet posts the
+  (~15 KB) grant to `<rendezvous>/<state>` and returns the same id as
+  `spc_grant_state` in the deep link.
+- `DappRequest` gained `native_app?: NativeAppMarker` and `spc_state?: string`.
+
 ## 1.23.0 - 2026-12-30
 
 ### Added — `PeerInfo.healthy` and `PeerInfo.active`

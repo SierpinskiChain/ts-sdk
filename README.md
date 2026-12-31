@@ -242,6 +242,36 @@ Available helpers:
 - `consumeWalletRedirect()` — read and clear the `spc_response` result from the URL.
 - `parseSignResult(raw)` — normalize TriWallet's sign response (it returns a JSON-encoded string; this handles both string and object shapes). For a v3 account it also returns `pq`, the ML-DSA half of the same signature: concatenate `pubkey ‖ pq.pqPubkey` and `signature ‖ pq.pqSignature` to build the hybrid caller-auth envelope.
 
+### Native dApp requests (deep link / App Link)
+
+A native app (Flutter / React Native) has no origin and no `postMessage`.
+Declare `origin: "native:<app>"` + a `native_app` marker and TriWallet answers
+over a deep link (`bisco://wallet-return?spc_response=…`):
+
+```ts
+import {
+  buildNativeRequestUrl, createGrantState, parseNativeCallbackUrl,
+} from "@sierpinskichain/sdk/triwallet";
+
+// Large payloads (a delegated grant is ~15 KB): create the state at YOUR
+// rendezvous first, then pass its id as `spcState`.
+const rendezvous = "https://bisco.cc/api/state";
+const spcState = await createGrantState(rendezvous);
+const url = buildNativeRequestUrl(
+  "https://triwallet.org", "spc_signMessage", [message],
+  "bisco://wallet-return",
+  { scheme: "bisco", name: "BISCO", rendezvous, spcState },
+);
+// Open `url` in the browser/WebView; TriWallet deep-links back to
+// bisco://wallet-return?spc_response=<encoded JSON>.
+const response = parseNativeCallbackUrl(deepLink); // { id, result?, error? }
+```
+
+- `isNativeOrigin`, `schemeOf`, `isCustomSchemeUri` — the rules TriWallet applies (a custom-scheme `redirect_uri` only with a matching `native_app` marker).
+- `nativeRequestFields(opts)` / `buildNativeRequestUrl(...)` — build the request; throws on a malformed scheme, a non-custom `redirect_uri`, or a scheme mismatch.
+- `parseNativeResponse(spcResponse)` / `parseNativeCallbackUrl(url)` — read the `spc_response` from the deep link.
+- `createGrantState(rendezvous)` / `fetchGrantState(rendezvous, state)` — the dApp-hosted grant rendezvous (`POST <rendezvous>` → `{state}`; TriWallet posts the grant to `<rendezvous>/<state>` and returns that id as `spc_grant_state`).
+
 ## App Namespace (`app-state`)
 
 `AppStateClient` is the tenant data plane: an owner creates a namespace, grants

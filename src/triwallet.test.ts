@@ -1,15 +1,23 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import {
   addressAliasMap,
+  buildNativeRequestUrl,
   consumeWalletRedirect,
+  createGrantState,
+  isCustomSchemeUri,
+  isNativeOrigin,
   isStandalonePwa,
+  nativeRequestFields,
   normalizeConnectResult,
+  parseNativeCallbackUrl,
+  parseNativeResponse,
   parseSendResult,
   parseSignResult,
   redirectConnect,
   redirectRequest,
   redirectSignMessage,
   resolveConnectedAddress,
+  schemeOf,
   shouldUseRedirectFlow,
 } from "./triwallet.js";
 
@@ -304,5 +312,116 @@ describe("TriWallet v1→v2 migration compatibility", () => {
   test("malformed payloads never throw", () => {
     expect(normalizeConnectResult("not-json").accounts).toEqual([]);
     expect(normalizeConnectResult({ accounts: [1, null, V2] }).accounts).toEqual([V2]);
+  });
+});
+
+describe("native dApp requests (TriWallet P31)", () => {
+  const STATE = "a1b2c3d4e5f60718293a4b5c6d7e8f90";
+  const opts = {
+    scheme: "bisco",
+    name: "BISCO",
+    rendezvous: "https://bisco.cc/api/state",
+    spcState: STATE,
+  };
+
+  test("native origin detection and scheme helpers", () => {
+    expect(isNativeOrigin("native:bisco")).toBe(true);
+    expect(isNativeOrigin("https://bisco.cc")).toBe(false);
+    expect(schemeOf("bisco://wallet-return")).toBe("bisco");
+    expect(isCustomSchemeUri("bisco://wallet-return")).toBe(true);
+    expect(isCustomSchemeUri("https://bisco.cc/cb")).toBe(false);
+    expect(isCustomSchemeUri("javascript:alert(1)")).toBe(false);
+  });
+
+  test("nativeRequestFields builds origin + marker and validates the scheme", () => {
+    expect(nativeRequestFields(opts)).toEqual({
+      origin: "native:bisco",
+      native_app: { scheme: "bisco", name: "BISCO", rendezvous: "https://bisco.cc/api/state" },
+      spc_state: STATE,
+    });
+    // no optional fields
+    expect(nativeRequestFields({ scheme: "Bisco" })).toEqual({
+      origin: "native:bisco",
+      native_app: { scheme: "bisco" },
+    });
+    expect(() => nativeRequestFields({ scheme: "a b" })).toThrow();
+  });
+
+  test("buildNativeRequestUrl carries the native marker and redirect_uri", () => {
+    const url = buildNativeRequestUrl(
+      "https://triwallet.org",
+      "spc_signMessage",
+      ["hello"],
+      "bisco://wallet-return",
+      opts,
+    );
+    expect(url.startsWith("https://triwallet.org/dapp/connect?")).toBe(true);
+    const q = new URLSearchParams(url.split("?")[1]);
+    expect(q.get("redirect_uri")).toBe("bisco://wallet-return");
+    const req = JSON.parse(decodeURIComponent(q.get("spc_request")!));
+    expect(req.origin).toBe("native:bisco");
+    expect(req.native_app.scheme).toBe("bisco");
+    expect(req.native_app.rendezvous).toBe("https://bisco.cc/api/state");
+    expect(req.spc_state).toBe(STATE);
+    expect(req.method).toBe("spc_signMessage");
+  });
+
+  test("buildNativeRequestUrl refuses non-custom or mismatched redirect_uri", () => {
+    expect(() => buildNativeRequestUrl("https://triwallet.org", "spc_signMessage", [], "https://bisco.cc/cb", opts)).toThrow();
+    expect(() => buildNativeRequestUrl("https://triwallet.org", "spc_signMessage", [], "evil://cb", opts)).toThrow();
+    expect(() => buildNativeRequestUrl("https://triwallet.org", "spc_signMessage", [], null as unknown as string, opts)).toThrow();
+  });
+
+  test("parseNativeResponse reads the encoded spc_response payload", () => {
+    const encoded = encodeURIComponent(
+      JSON.stringify({ type: "SPC_RESPONSE", id: "spc_1", result: { signature: "s" } }),
+    );
+    expect(parseNativeResponse(encoded)).toEqual({ id: "spc_1", result: { signature: "s" } });
+    const err = parseNativeResponse(encodeURIComponent(JSON.stringify({ id: "spc_1", error: { message: "nope" } })));
+    expect(err).toEqual({ id: "spc_1", error: { message: "nope" } });
+    expect(parseNativeResponse("")).toBeNull();
+    expect(parseNativeResponse("not json")).toBeNull();
+    // no id → unusable
+    expect(parseNativeResponse(encodeURIComponent(JSON.stringify({ result: 1 })))).toBeNull();
+  });
+
+  test("parseNativeCallbackUrl reads a full deep link", () => {
+    const link = `bisco://wallet-return?spc_response=${encodeURIComponent(
+      JSON.stringify({ id: "spc_1", result: { ok: true } }),
+    )}`;
+    expect(parseNativeCallbackUrl(link)).toEqual({ id: "spc_1", result: { ok: true } });
+    expect(parseNativeCallbackUrl("bisco://wallet-return")).toBeNull();
+  });
+
+  test("createGrantState POSTs the rendezvous and validates the returned id", async () => {
+    let seen: string[] = [];
+    const prevFetch = globalThis.fetch;
+    (globalThis as any).fetch = async (url: string, init?: RequestInit) => {
+      seen.push(`${init?.method ?? "GET"} ${url}`);
+      return new Response(JSON.stringify({ state: STATE }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    };
+    try {
+      expect(await createGrantState("https://bisco.cc/api/state/")).toBe(STATE);
+      expect(seen[0]).toBe("POST https://bisco.cc/api/state");
+    } finally {
+      (globalThis as any).fetch = prevFetch;
+    }
+  });
+
+  test("createGrantState rejects a malformed state id", async () => {
+    const prevFetch = globalThis.fetch;
+    (globalThis as any).fetch = async () =>
+      new Response(JSON.stringify({ state: "0123456789abcdef" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    try {
+      await expect(createGrantState("https://bisco.cc/api/state")).rejects.toThrow();
+    } finally {
+      (globalThis as any).fetch = prevFetch;
+    }
   });
 });
